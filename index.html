@@ -110,7 +110,9 @@ function roleta(r){const t=$('giro'),a=$('seta');t.style.display='grid';$('res')
 
 // servidor próprio: Firebase Realtime Database via REST
 const valido=u=>/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u);
+const BANCO='https://uno-3d-d1fc3-default-rtdb.firebaseio.com',SITE='https://anonimouai.github.io/Uno-3D/';
 let base='';try{base=decodeURIComponent(location.hash.split('db=')[1]||'')||localStorage.base||''}catch(e){}
+if(!valido(base.trim().replace(/\/+$/,'')))base=BANCO;
 base=base.trim().replace(/\/+$/,'');
 const url=p=>base+'/sala/'+p+'.json';
 const pedir=(p,method,o)=>fetch(url(p),{method,body:o&&JSON.stringify(o)}).then(r=>{if(!r.ok)throw Error(r.status)});
@@ -125,7 +127,7 @@ const banco={doc:p=>({set:o=>pedir(p,'PUT',o),delete:()=>pedir(p,'DELETE'),onSna
  try{localStorage.base=base}catch(e){}
  db=banco;
  const conv=document.createElement('button');conv.textContent='Convidar';conv.style.cssText='position:absolute;top:8px;right:8px;z-index:1';$('cena').append(conv);
- conv.onclick=()=>{const l=location.href.split('#')[0]+'#db='+encodeURIComponent(base);navigator.clipboard.writeText(l).then(()=>conv.textContent='Link copiado',()=>$('info').textContent=l)};
+ conv.onclick=()=>{const l=SITE+(base===BANCO?'':'#db='+encodeURIComponent(base)),mostra=()=>$('info').textContent=l;navigator.clipboard?navigator.clipboard.writeText(l).then(()=>conv.textContent='Link copiado',mostra):mostra()};
  const erro=()=>$('info').textContent='Sem conexão com o banco. Confira o endereço e as regras do Firebase.';
  db.collection('jogadores').onSnapshot(q=>{gente=q.docs.map(d=>({id:d.id,n:String(d.data().n).slice(0,12),t:d.data().t})).sort((a,b)=>a.t-b.t).slice(0,4);if(!s)desenha()},erro);
  db.doc('mesa/jogo').onSnapshot(d=>{const j=d.exists&&d.data().j;s=j?JSON.parse(j):null;if(s){if(giro!==null&&s.spin>giro)roleta(s.roleta);giro=s.spin}else giro=0;desenha()},erro);
