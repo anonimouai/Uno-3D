@@ -19,7 +19,12 @@ input{background:var(--p);border:2px solid var(--a);min-width:0}
 .tela{position:fixed;inset:0;display:none;place-content:center;justify-items:center;gap:10px;background:#0008;color:#fff;z-index:2}
 #roda{width:200px;height:200px;border-radius:50%;position:relative;background:conic-gradient(#69b95a 25%,#4fb3d9 0 50%,#e0a100 0 75%,#e8584f 0)}
 #roda b{position:absolute;font-size:34px}#seta{position:absolute;left:96px;top:25px;width:8px;height:75px;background:#fff;border-radius:4px;transform-origin:bottom}
+@media(orientation:landscape){body{display:grid;grid-template:"cena info" auto "cena acoes" auto "cena chat" minmax(0,1fr) "mao falar" auto/minmax(0,1fr) 34%}
+#cena{grid-area:cena;min-height:0}#info{grid-area:info;font-size:13px}#acoes{grid-area:acoes}#mao{grid-area:mao}#chat{grid-area:chat;height:auto;min-height:0}#falar{grid-area:falar}
+body.mapa{grid-template:"cena chat" minmax(0,1fr) "cena falar" auto/minmax(0,1fr) 30%}body.mapa #info,body.mapa #acoes,body.mapa #mao{display:none}}
+#deite{display:none}@media(orientation:portrait){#deite{display:grid;position:fixed;inset:0;z-index:9;place-content:center;background:var(--p);font-size:22px;text-align:center}}
 </style>
+<div id="deite">Deite o celular para jogar 🔄</div>
 <div id="cena"></div>
 <div id="info" aria-live="polite">Conectando…</div>
 <div class="barra" id="acoes"></div>
@@ -35,6 +40,7 @@ const face=c=>({S:'⊘',R:'⇄','+':'+2',W:'★',T:'🎯'}[c[1]]||c[1]);
 let pid;try{pid=localStorage.pid}catch(e){}
 pid=pid||Math.random().toString(36).slice(2,10);try{localStorage.pid=pid}catch(e){}
 let db,s=null,gente=[],giro=null,todos=[],visto='';
+let atual=null,desliga=[];
 function atualiza(){gente=todos.filter(p=>Date.now()-(p.v||p.t)<120000).sort((a,b)=>a.t-b.t).slice(0,4).map(p=>({id:p.id,n:String(p.n).slice(0,12),t:p.t}));
  const k=JSON.stringify(gente);if(k!==visto){visto=k;if(!s)desenha()}}
 function limpaChat(){const velhas=falas.filter(f=>Date.now()-f.t>=180000);if(!velhas.length)return;
@@ -51,9 +57,9 @@ const T=window.THREE;let scene,cam,ren,mesa,marcas=[];
 const mats={},mat=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
 function add(p,geo,c,x,y,z,a=1,b=1,d=1){const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(a,b,d);p.add(m);return m}
 let S,B,C,K;
-function boneco(o){const g=new T.Group(),a=(...v)=>add(g,...v),pele='#ffd9bd';
- a(B,'#b9825a',0,.55,-.2,1.3,.2,1.2);a(B,'#b9825a',0,1.4,-.75,1.3,1.6,.15);
- [-.22,.22].forEach(x=>a(S,'#9b6b4a',x,.75,.55,.2,.18,.35));
+function boneco(o,pe){const g=new T.Group(),a=(...v)=>add(g,...v),pele='#ffd9bd';
+ if(!pe){a(B,'#b9825a',0,.55,-.2,1.3,.2,1.2);a(B,'#b9825a',0,1.4,-.75,1.3,1.6,.15);
+ [-.22,.22].forEach(x=>a(S,'#9b6b4a',x,.75,.55,.2,.18,.35))}
  a(C,o[1],0,1.3,0,.42,.9,.36);[-.55,.55].forEach(x=>a(S,pele,x,1.3,.35,.15,.15,.15));
  a(S,pele,0,2.25,0,.75,.72,.7);a(S,o[0],0,2.45,-.14,.84,.74,.76);
  [-.27,.27].forEach(x=>{a(S,'#4a2f25',x,2.25,.65,.12,.16,.08);a(S,'#ff9fae',x*1.8,2.03,.59,.1,.06,.04)});
@@ -67,9 +73,9 @@ if(T){scene=new T.Scene();cam=new T.PerspectiveCamera(48,1,.1,100);ren=new T.Web
  add(scene,C,'#b8e9b0',0,-.1,0,14,.1,14);add(scene,C,'#a9825f',0,.6,0,.5,1.2,.5);add(scene,C,'#e9c9a0',0,1.25,0,3.1,.2,3.1);
  for(let i=0;i<16;i++){const a=i*.393,x=Math.sin(a)*11,z=Math.cos(a)*11;if(z<6){add(scene,C,'#a9825f',x,1,z,.3,2,.3);add(scene,S,i%3?'#8fd083':'#ffc4d6',x,2.8,z,1.5,1.4,1.5)}}
  mesa=new T.Group();scene.add(mesa);
- (function loop(t){requestAnimationFrame(loop);const w=$('cena').clientWidth,h=$('cena').clientHeight,p=ren.domElement;
+ requestAnimationFrame(function loop(t){requestAnimationFrame(loop);const w=$('cena').clientWidth,h=$('cena').clientHeight,p=ren.domElement;
   if(p.clientWidth!==p._w||h!==p._h){p._w=w;p._h=h;ren.setSize(w,h,false);cam.aspect=w/h;const k=Math.max(1,1.15/cam.aspect);cam.position.set(0,9*k,10*k);cam.lookAt(0,1,0);cam.updateProjectionMatrix()}
-  marcas.forEach(m=>m.position.y=4.3+Math.sin(t/200)*.2);ren.render(scene,cam)})(0)}
+  marcas.forEach(m=>m.position.y=4.3+Math.sin(t/200)*.2);explorationLayer&&explorationLayer.ativo?explorationLayer.render(t):ren.render(scene,cam)})}
 const prox=k=>((s.turn+s.dir*k)%s.p.length+s.p.length)%s.p.length;
 function desenha3D(){if(!T)return;mesa.children.slice().forEach(o=>{mesa.remove(o);if(o.material&&o.material.map){o.material.map.dispose();o.material.dispose()}});marcas=[];
  const lista=s?s.p:gente,eu=Math.max(0,lista.findIndex(p=>p.id===pid));
@@ -81,6 +87,64 @@ function desenha3D(){if(!T)return;mesa.children.slice().forEach(o=>{mesa.remove(
  if(s)s.pile.slice(-8).forEach((c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(1,1.5),new T.MeshBasicMaterial({map:tex(100,150,x=>{x.fillStyle='#fff';x.fillRect(0,0,100,150);x.fillStyle=COR[c[0]];x.fillRect(7,7,86,136);x.fillStyle='#fff';x.font='bold 56px sans-serif';x.textAlign='center';x.fillText(face(c),50,94)})}));
   const h=[...c+i].reduce((v,l)=>v+l.charCodeAt(0),0);m.rotation.set(-Math.PI/2,0,(h%9-4)/7);m.position.set((h%5-2)/6,1.37+i*.015,(h%3-1)/5);mesa.add(m)})}
 
+// ===== explorationLayer: mapa, joystick e tarefas (não altera o estado do UNO) =====
+const explorationLayer=(()=>{
+ const el=(tag,css,txt,pai=$('cena'))=>{const e=document.createElement(tag);e.style.cssText=css;e.textContent=txt||'';pai.append(e);return e};
+ const MESAS=[[-7,0],[0,-7],[7,0]],ZONAS=[['Praça das Árvores',-14,-11,'#8fd083',0],['Gerador',14,-11,'#ffd45c',0],['Arquivo de Cartas',-14,11,'#c4aaf0',2],['Antena',14,11,'#8fc3ee',1],['Cafeteria da Roleta',0,12,'#f2a0b5',2]];
+ const TIPOS=['Calibrar','Fiação','Sequência'],eu={x:0,z:3,dx:0,dy:0};let on=false,classico=false,mapa,cam2,av={},outros={},tarefas=[],pontos=0,aberta=null,zona='',antes=0,enviado=0,rodada='';
+ try{classico=localStorage.modo==='classico'}catch(e){}
+ const topo='position:absolute;z-index:1;';
+ const modo=el('button',topo+'top:8px;left:8px'),ver=el('button',topo+'top:56px;left:8px','Mapa'),acao=el('button',topo+'right:12px;bottom:16px;display:none'),aviso=el('div',topo+'top:8px;left:50%;transform:translateX(-50%);background:var(--p);border-radius:10px;padding:4px 10px;font-size:13px;white-space:nowrap');
+ const base=el('div',topo+'left:14px;bottom:14px;width:104px;height:104px;border-radius:50%;background:#0004;touch-action:none;display:none'),bola=el('div','position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;background:#fff;pointer-events:none','',base);
+ const modal=el('div','position:fixed;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--p);border:3px solid var(--a);border-radius:16px;padding:12px;width:250px;text-align:center;display:none','',document.body);
+ let dedo=null;
+ const mover=e=>{if(e.pointerId!==dedo)return;const r=base.getBoundingClientRect();let x=(e.clientX-r.left-52)/40,y=(e.clientY-r.top-52)/40;const m=Math.max(1,Math.hypot(x,y));eu.dx=x/m;eu.dy=y/m;bola.style.transform=`translate(${eu.dx*34}px,${eu.dy*34}px)`};
+ const solta=e=>{if(e&&e.pointerId!==dedo)return;dedo=null;eu.dx=eu.dy=0;bola.style.transform=''};
+ base.onpointerdown=e=>{dedo=e.pointerId;base.setPointerCapture(dedo);mover(e)};base.onpointermove=mover;base.onpointerup=base.onpointercancel=solta;
+ function fecha(){if(!aberta)return;clearTimeout(aberta.tempo);aberta=null;modal.style.display='none'}
+ function mostrar(v){on=v&&!classico&&!!T;document.body.classList.toggle('mapa',on);base.style.display=on?'block':'none';ver.style.display=classico||on?'none':'';acao.style.display='none';aviso.style.display=on?'':'none';fecha();solta()}
+ function rotulo(){modo.textContent=classico?'Modo: Só UNO':'Modo: UNO + Mapa'}
+ modo.onclick=()=>{classico=!classico;try{localStorage.modo=classico?'classico':'mapa'}catch(e){}rotulo();if(classico){entrar(1);mostrar(false)}else mostrar(true)};
+ ver.onclick=()=>mostrar(true);
+ function novas(){tarefas.forEach(t=>mapa&&mapa.remove(t.m));tarefas=ZONAS.slice().sort(()=>Math.random()-.5).slice(0,3).map((z,i)=>({z,tipo:i,m:T&&add(mapa,K,'#ffb300',z[1],3.5,z[2],.5,1,.5)}));tarefas.forEach(t=>t.m&&(t.m.rotation.x=Math.PI))}
+ function ganha(t){fecha();if(mapa)mapa.remove(t.m);tarefas=tarefas.filter(x=>x!==t);pontos+=10;
+  const min=s&&Math.min(...s.p.map(p=>s.h[p.id].length));aviso.textContent=t.tipo===1?'Radar: '+(min<=2?'alguém está quase sem cartas!':'ninguém perto de vencer'):'Carga +10 (total '+pontos+')';antes=Date.now()+4000}
+ function abre(t){aberta={tempo:setTimeout(fecha,20000)};modal.textContent='';modal.style.display='block';el('b','display:block;margin-bottom:8px',TIPOS[t.tipo]+' (20 s)',modal);
+  const area=el('div','display:flex;flex-wrap:wrap;gap:6px;justify-content:center','',modal),bt=(txt,fn,css='')=>{const b=el('button',css,txt,area);b.onclick=()=>fn(b);return b};
+  if(t.tipo===0){const alvo=15+Math.random()*70|0;el('div','width:100%','Deixe em '+alvo,area);const r=el('input','width:100%','',area),v=el('div','width:100%','50',area);r.type='range';r.value=50;r.oninput=()=>v.textContent=r.value;bt('OK',()=>{if(Math.abs(r.value-alvo)<=3)ganha(t)})}
+  if(t.tipo===1){let sel=null,feitos=0;const cs=Object.keys(NOME),mistura=()=>cs.slice().sort(()=>Math.random()-.5);const a=mistura(),b=mistura();
+   a.forEach((c,i)=>[c,b[i]].forEach((k,lado)=>bt(NOME[k],x=>{if(!lado)sel=k;else if(sel===k){x.disabled=true;sel=null;if(++feitos===4)ganha(t)}},'width:46%;color:#fff;background:'+COR[k])))}
+  if(t.tipo===2){let n=1;[1,2,3,4,5,6].sort(()=>Math.random()-.5).forEach(v=>bt(v,b=>{if(v===n){b.disabled=true;if(++n===7)ganha(t)}},'width:30%'))}
+  el('button','margin-top:8px','Fechar',modal).onclick=fecha}
+ let alvo=null;
+ acao.onpointerdown=()=>{if(!alvo)return;if(alvo.mesa){entrar(alvo.mesa);mostrar(false)}else abre(alvo)};
+ function nome(txt,x,y,z){const n=new T.Sprite(new T.SpriteMaterial({map:tex(256,48,c=>{c.fillStyle='#fffaf2';c.fillRect(0,0,256,48);c.fillStyle='#4a3b32';c.font='bold 24px sans-serif';c.textAlign='center';c.fillText(txt,128,32)})}));n.scale.set(4,.75,1);n.position.set(x,y,z);return n}
+ if(T){mapa=new T.Scene();cam2=new T.PerspectiveCamera(50,1,.1,200);mapa.add(new T.HemisphereLight('#ffffff','#9ccf8a',1));
+  add(mapa,B,'#b8e9b0',0,-.5,0,42,1,36);add(mapa,B,'#e9d8b4',0,.02,0,32,.02,3);add(mapa,B,'#e9d8b4',0,.03,3,3,.02,24);
+  MESAS.forEach(([x,z],i)=>{add(mapa,C,'#a9825f',x,.6,z,.4,1.2,.4);add(mapa,C,'#e9c9a0',x,1.25,z,1.8,.2,1.8);mapa.add(nome('Mesa '+(i+1),x,3,z))});
+  ZONAS.forEach(([n,x,z,c,f])=>{add(mapa,C,c,x,.05,z,4,.1,4);for(const d of[-2.5,2.5]){if(f===0){add(mapa,C,'#a9825f',x+d,.8,z,.25,1.6,.25);add(mapa,S,c,x+d,2.2,z,1.1,1.1,1.1)}else if(f===1)add(mapa,K,c,x+d,1.5,z,.6,3,.6);else add(mapa,B,c,x+d,.7,z,1,1.4,1)}mapa.add(nome(n,x,4.8,z))})}
+ function avatar(id,c,n){if(!av[id]){const g=boneco(LOOK[c%4],true);g.scale.set(.7,.7,.7);g.add(nome(n,0,4.6,0));mapa.add(g);av[id]=g}return av[id]}
+ const cor=id=>id.charCodeAt(0)%4,livre=(x,z)=>Math.abs(x)<20&&Math.abs(z)<17&&!MESAS.some(m=>Math.hypot(x-m[0],z-m[1])<2.5)&&!ZONAS.some(q=>[-2.5,2.5].some(d=>Math.hypot(x-q[1]-d,z-q[2])<1));
+ let ultimo=0;
+ function render(t){const dt=Math.min(.05,(t-ultimo)/1000||0);ultimo=t;const now=Date.now();
+  const nx=eu.x+eu.dx*7*dt,nz=eu.z+eu.dy*7*dt;if(livre(nx,eu.z))eu.x=nx;if(livre(eu.x,nz))eu.z=nz;
+  const meu=avatar(pid,cor(pid),'Você');meu.position.set(eu.x,0,eu.z);if(eu.dx||eu.dy)meu.rotation.y=Math.atan2(eu.dx,eu.dy);
+  for(const id in av)if(id!==pid)av[id].visible=false;
+  for(const id in outros){const o=outros[id];if(id===pid||now-o.v>30000)continue;const g=avatar(id,cor(id),o.n);g.visible=true;g.position.x+=(o.x-g.position.x)*.15;g.position.z+=(o.z-g.position.z)*.15}
+  const z=ZONAS.find(q=>Math.hypot(eu.x-q[1],eu.z-q[2])<4.5);zona=z?z[0]:'';
+  const m=MESAS.findIndex(q=>Math.hypot(eu.x-q[0],eu.z-q[1])<4),tf=z&&tarefas.find(x=>x.z===z);alvo=m>=0?{mesa:m+1}:tf||null;
+  acao.style.display=alvo&&!aberta?'':'none';if(alvo)acao.textContent=alvo.mesa?'Sentar na Mesa '+alvo.mesa:'Fazer: '+TIPOS[alvo.tipo];
+  if(aberta&&!tf)fecha();
+  if(now>antes)aviso.textContent=s&&!s.win&&s.p[s.turn].id===pid?'Sua vez na Mesa '+atual+'!':(zona||'Área livre')+' · tarefas: '+tarefas.length+' · '+pontos+' pts';
+  cam2.aspect=$('cena').clientWidth/$('cena').clientHeight;cam2.updateProjectionMatrix();cam2.position.set(eu.x,15,eu.z+13);cam2.lookAt(eu.x,0,eu.z);ren.render(mapa,cam2)}
+ function iniciar(){let pos='';
+  banco.collection('mapa').onSnapshot(q=>{outros={};q.docs.forEach(d=>outros[d.id]=d.data())},()=>{});
+  setInterval(()=>{const k=eu.x.toFixed(1)+eu.z.toFixed(1),now=Date.now();if(classico||(k===pos&&now-enviado<10000))return;pos=k;enviado=now;const p=todos.find(q=>q.id===pid);banco.doc('mapa/'+pid).set({x:+eu.x.toFixed(1),z:+eu.z.toFixed(1),zona,n:p?p.n:'Visitante',v:now}).catch(()=>{})},300);
+  rotulo();novas();if(classico){entrar(1);mostrar(false)}else{entrar(0);mostrar(true)}}
+ // nova rodada de tarefas quando a partida da mesa começa ou acaba
+ function partida(){const k=s?(s.win?'fim':'jogo'):'';if(k!==rodada){rodada=k;fecha();novas()}}
+ return{iniciar,render,partida,get ativo(){return on}};
+})();
 // regras
 function baralho(){const d=[];for(const c of'rgby'){d.push(c+0);for(const v of'123456789SR+')d.push(c+v,c+v)}for(let i=0;i<4;i++)d.push('wW','wT');return d.sort(()=>Math.random()-.5)}
 function compra(j,id,n){while(n--){if(!j.deck.length){const topo=j.pile.pop();j.deck=j.pile.sort(()=>Math.random()-.5);j.pile=[topo];if(!j.deck.length)j.deck=baralho()}j.h[id].push(j.deck.pop())}}
@@ -128,11 +192,11 @@ base=base.trim().replace(/\/+$/,'');
 const url=p=>base+'/sala/'+p+'.json';
 const pedir=(p,method,o)=>fetch(url(p),{method,body:o&&JSON.stringify(o)}).then(r=>{if(!r.ok)throw Error(r.status)});
 function ouvir(p,cb,erro){const es=new EventSource(url(p));let n=0;
- const ler=async()=>{const k=++n;try{const r=await fetch(url(p));if(!r.ok)throw 0;const v=await r.json();if(k===n)cb(v)}catch(e){erro()}};
- es.addEventListener('put',ler);es.addEventListener('patch',ler);es.addEventListener('cancel',erro);es.onerror=erro}
+ let fim=false;const ler=async()=>{const k=++n;try{const r=await fetch(url(p));if(!r.ok)throw 0;const v=await r.json();if(!fim&&k===n)cb(v)}catch(e){erro()}};
+ es.addEventListener('put',ler);es.addEventListener('patch',ler);es.addEventListener('cancel',erro);es.onerror=erro;return()=>{fim=true;es.close()}}
 const banco={doc:p=>({set:o=>pedir(p,'PUT',o),delete:()=>pedir(p,'DELETE'),onSnapshot:(cb,e)=>ouvir(p,v=>cb({exists:v!==null,data:()=>v}),e)}),
- collection:p=>{const q={orderBy:()=>q,limit:()=>q,onSnapshot:(cb,e)=>ouvir(p,v=>{let d=Object.entries(v||{}).map(([id,x])=>({id,data:()=>x}));if(p==='chat')d=d.sort((x,y)=>y.data().t-x.data().t).slice(0,30);cb({docs:d})},e)};return q}};
-(async()=>{
+ collection:p=>{const q={orderBy:()=>q,limit:()=>q,onSnapshot:(cb,e)=>ouvir(p,v=>{let d=Object.entries(v||{}).map(([id,x])=>({id,data:()=>x}));if(p.endsWith('chat'))d=d.sort((x,y)=>y.data().t-x.data().t).slice(0,30);cb({docs:d})},e)};return q}};
+(async()=>{await 0;
  if(!valido(base)){$('info').textContent='Cole o endereço do seu banco Firebase (começa com https://)';const n=document.createElement('input');n.placeholder='https://…';$('acoes').append(n);
   botao('acoes','Conectar',()=>{const u=n.value.trim().replace(/\/+$/,'');if(!valido(u))return $('info').textContent='Endereço inválido. Copie o da aba Dados do Realtime Database.';try{localStorage.base=u}catch(e){}location.hash='db='+encodeURIComponent(u);location.reload()});return}
  try{localStorage.base=base}catch(e){}
@@ -140,10 +204,14 @@ const banco={doc:p=>({set:o=>pedir(p,'PUT',o),delete:()=>pedir(p,'DELETE'),onSna
  const conv=document.createElement('button');conv.textContent='Convidar';conv.style.cssText='position:absolute;top:8px;right:8px;z-index:1';$('cena').append(conv);
  conv.onclick=()=>{const l=SITE+(base===BANCO?'':'#db='+encodeURIComponent(base)),mostra=()=>$('info').textContent=l;navigator.clipboard?navigator.clipboard.writeText(l).then(()=>conv.textContent='Link copiado',mostra):mostra()};
  const erro=()=>$('info').textContent='Sem conexão com o banco. Confira o endereço e as regras do Firebase.';
- db.collection('jogadores').onSnapshot(q=>{todos=q.docs.map(d=>({id:d.id,...d.data()}));atualiza()},erro);
  setInterval(()=>{const eu=todos.find(p=>p.id===pid);if(eu)db.doc('jogadores/'+pid).set({n:eu.n,t:eu.t,v:Date.now()}).catch(()=>{});atualiza();limpaChat()},20000);
- db.doc('mesa/jogo').onSnapshot(d=>{const j=d.exists&&d.data().j;s=j?JSON.parse(j):null;if(s){if(giro!==null&&s.spin>giro)roleta(s.roleta);giro=s.spin}else giro=0;desenha()},erro);
- db.collection('chat').orderBy('t','desc').limit(30).onSnapshot(q=>{falas=q.docs.map(d=>({id:d.id,...d.data()})).reverse();mostraChat();limpaChat()},erro)})();
+ explorationLayer.iniciar()})();
+function entrar(n){if(n===atual)return;if(todos.some(p=>p.id===pid))sair();desliga.forEach(f=>f());atual=n;
+ const pre=n?'m'+n+'/':'geral/';db={doc:p=>banco.doc(pre+p),collection:p=>banco.collection(pre+p)};s=null;giro=null;todos=[];gente=[];falas=[];visto='';mostraChat();desenha();
+ const erro=()=>$('info').textContent='Sem conexão com o banco.';
+ desliga=[db.collection('jogadores').onSnapshot(q=>{todos=q.docs.map(d=>({id:d.id,...d.data()}));atualiza()},erro),
+  db.doc('mesa/jogo').onSnapshot(d=>{const j=d.exists&&d.data().j;s=j?JSON.parse(j):null;if(s){if(giro!==null&&s.spin>giro)roleta(s.roleta);giro=s.spin}else giro=0;desenha();explorationLayer.partida()},erro),
+  db.collection('chat').orderBy('t','desc').limit(30).onSnapshot(q=>{falas=q.docs.map(d=>({id:d.id,...d.data()})).reverse();mostraChat();limpaChat()},erro)]}
 let falas=[];const trad={},originais={};
 async function traduz(m,de,para){const c={pt:'pt-BR',en:'en',es:'es'};
  const r=await (await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(m)+'&langpair='+c[de]+'|'+c[para])).json();
