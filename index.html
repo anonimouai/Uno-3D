@@ -34,7 +34,17 @@ const $=i=>document.getElementById(i),COR={r:'#e8584f',g:'#4f9e42',b:'#2f8fc4',y
 const face=c=>({S:'⊘',R:'⇄','+':'+2',W:'★',T:'🎯'}[c[1]]||c[1]);
 let pid;try{pid=localStorage.pid}catch(e){}
 pid=pid||Math.random().toString(36).slice(2,10);try{localStorage.pid=pid}catch(e){}
-let db,s=null,gente=[],giro=null;
+let db,s=null,gente=[],giro=null,todos=[],visto='';
+function atualiza(){gente=todos.filter(p=>Date.now()-(p.v||p.t)<120000).sort((a,b)=>a.t-b.t).slice(0,4).map(p=>({id:p.id,n:String(p.n).slice(0,12),t:p.t}));
+ const k=JSON.stringify(gente);if(k!==visto){visto=k;if(!s)desenha()}}
+function limpaChat(){const velhas=falas.filter(f=>Date.now()-f.t>=180000);if(!velhas.length)return;
+ falas=falas.filter(f=>!velhas.includes(f));velhas.forEach(f=>db.doc('chat/'+f.id).delete().catch(()=>{}));mostraChat()}
+function sair(){db.doc('jogadores/'+pid).delete().catch(()=>{});const i=s?s.p.findIndex(p=>p.id===pid):-1;if(i<0)return;
+ const j=JSON.parse(JSON.stringify(s));j.p.splice(i,1);j.deck.unshift(...j.h[pid]);delete j.h[pid];
+ if(j.p.length<2||j.p.every(p=>p.id==='bot'))return salva(null);
+ if(i<j.turn)j.turn--;else if(i===j.turn){j.turn=j.dir>0?i%j.p.length:(i-1+j.p.length)%j.p.length;j.drew=0}
+ j.turn%=j.p.length;j.msg=s.p[i].n+' saiu da mesa';salva(j)}
+function botaoSair(){botao('acoes','Sair da mesa',function(){if(this.dataset.ok)sair();else{this.dataset.ok=1;this.textContent='Toque de novo para sair'}})}
 
 // cena 3D
 const T=window.THREE;let scene,cam,ren,mesa,marcas=[];
@@ -94,12 +104,13 @@ function desenha(){desenha3D();$('acoes').textContent='';$('mao').textContent=''
   if(!sentado&&gente.length<4){const n=document.createElement('input');n.placeholder='Seu nome';n.maxLength=12;$('acoes').append(n);botao('acoes','Sentar à mesa',()=>db.doc('jogadores/'+pid).set({n:n.value.trim()||'Jogador',t:Date.now()}).catch(()=>$('info').textContent='Sem permissão para sentar. Peça ao dono para liberar sua participação.'))}
   if(sentado&&gente.length>1)botao('acoes','Começar partida',()=>comecar());
   if(sentado&&gente.length===1)botao('acoes','Jogar contra o robô',()=>comecar(true));
-  if(gente.length)botao('acoes','Esvaziar mesa',()=>gente.forEach(p=>db.doc('jogadores/'+p.id).delete()));return}
+  if(sentado)botaoSair();return}
  clearTimeout(tRobo);if(!s.win&&s.p[s.turn].id==='bot'&&s.p[0].id===pid)tRobo=setTimeout(robo,s.spin?4500:1500);
  const minha=!s.win&&s.p[s.turn].id===pid;
  $('info').textContent=s.win?'🏆 '+s.win+' venceu!':s.msg+'. Cor: '+NOME[s.color]+'. Vez de '+(minha?'você':s.p[s.turn].n)+', depois '+s.p[prox(1)].n+'.';
  (s.h[pid]||[]).forEach((c,i)=>{const b=botao('mao',face(c),()=>{if(c[0]!=='w')return joga(i);const t=$('cores');t.textContent='Escolha a cor';t.style.display='grid';for(const k in NOME)botao('cores',NOME[k],()=>joga(i,k)).style.cssText='background:'+COR[k]+';color:#fff';botao('cores','Cancelar',()=>t.style.display='none')});b.className='c';b.style.background=COR[c[0]];b.disabled=!minha||!pode(c);b.setAttribute('aria-label',(NOME[c[0]]||'Coringa')+' '+face(c))});
  if(minha)botao('acoes',s.drew?'Passar a vez':'Comprar carta',comprar);
+ if(s.p.some(p=>p.id===pid))botaoSair();
  botao('acoes',s.win?'Jogar de novo':'Encerrar partida',function(){if(s.win||this.dataset.ok)salva(null);else{this.dataset.ok=1;this.textContent='Toque de novo para encerrar'}})}
 let tRobo;
 function robo(){if(!s||s.win||s.p[s.turn].id!=='bot')return;const i=s.h.bot.findIndex(pode);
@@ -129,9 +140,10 @@ const banco={doc:p=>({set:o=>pedir(p,'PUT',o),delete:()=>pedir(p,'DELETE'),onSna
  const conv=document.createElement('button');conv.textContent='Convidar';conv.style.cssText='position:absolute;top:8px;right:8px;z-index:1';$('cena').append(conv);
  conv.onclick=()=>{const l=SITE+(base===BANCO?'':'#db='+encodeURIComponent(base)),mostra=()=>$('info').textContent=l;navigator.clipboard?navigator.clipboard.writeText(l).then(()=>conv.textContent='Link copiado',mostra):mostra()};
  const erro=()=>$('info').textContent='Sem conexão com o banco. Confira o endereço e as regras do Firebase.';
- db.collection('jogadores').onSnapshot(q=>{gente=q.docs.map(d=>({id:d.id,n:String(d.data().n).slice(0,12),t:d.data().t})).sort((a,b)=>a.t-b.t).slice(0,4);if(!s)desenha()},erro);
+ db.collection('jogadores').onSnapshot(q=>{todos=q.docs.map(d=>({id:d.id,...d.data()}));atualiza()},erro);
+ setInterval(()=>{const eu=todos.find(p=>p.id===pid);if(eu)db.doc('jogadores/'+pid).set({n:eu.n,t:eu.t,v:Date.now()}).catch(()=>{});atualiza();limpaChat()},20000);
  db.doc('mesa/jogo').onSnapshot(d=>{const j=d.exists&&d.data().j;s=j?JSON.parse(j):null;if(s){if(giro!==null&&s.spin>giro)roleta(s.roleta);giro=s.spin}else giro=0;desenha()},erro);
- db.collection('chat').orderBy('t','desc').limit(30).onSnapshot(q=>{falas=q.docs.map(d=>({id:d.id,...d.data()})).reverse();mostraChat()},erro)})();
+ db.collection('chat').orderBy('t','desc').limit(30).onSnapshot(q=>{falas=q.docs.map(d=>({id:d.id,...d.data()})).reverse();mostraChat();limpaChat()},erro)})();
 let falas=[];const trad={},originais={};
 async function traduz(m,de,para){const c={pt:'pt-BR',en:'en',es:'es'};
  const r=await (await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(m)+'&langpair='+c[de]+'|'+c[para])).json();
@@ -139,7 +151,7 @@ async function traduz(m,de,para){const c={pt:'pt-BR',en:'en',es:'es'};
 try{$('lingua').value=localStorage.lingua||'pt'}catch(e){}
 $('lingua').onchange=()=>{try{localStorage.lingua=$('lingua').value}catch(e){}mostraChat()};
 function mostraChat(){const c=$('chat'),meu=$('lingua').value;c.textContent='';
- falas.forEach((f,i)=>{const k=f.id+meu,l=document.createElement('div'),outra=trad[k]!==f.m;
+ falas.filter(f=>Date.now()-f.t<180000).forEach((f,i,falas)=>{const k=f.id+meu,l=document.createElement('div'),outra=trad[k]!==f.m;
   l.textContent=f.n+': '+(trad[k]&&!originais[k]?trad[k]:f.m);c.append(l);
   if(!outra)return;
   if(trad[k]){const o=document.createElement('button');o.textContent=originais[k]?'tradução':'original';o.style.cssText='padding:0 6px;margin-left:6px';o.onclick=()=>{originais[k]=!originais[k];mostraChat()};l.append(o)}
