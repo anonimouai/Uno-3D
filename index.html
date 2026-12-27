@@ -22,7 +22,6 @@ input{background:var(--p);border:2px solid var(--a);min-width:0}
 body{display:grid;grid-template:"cena info" auto "cena acoes" auto "cena chat" minmax(0,1fr) "mao falar" auto/minmax(0,1fr) 34%}
 #cena{grid-area:cena;min-height:0}#info{grid-area:info;font-size:13px}#acoes{grid-area:acoes}#mao{grid-area:mao}#chat{grid-area:chat;height:auto;min-height:0}#falar{grid-area:falar}
 body.mapa{grid-template:"cena chat" minmax(0,1fr) "cena falar" auto/minmax(0,1fr) 30%}body.mapa #info,body.mapa #acoes,body.mapa #mao{display:none}
-html.em-pe{overflow:hidden}html.em-pe body{position:fixed;top:0;left:0;width:var(--h);height:var(--w);transform-origin:top left;transform:translateX(var(--w)) rotate(90deg)}
 #falar{flex-wrap:wrap;align-content:center;align-items:center}#falar input{flex:1 1 100%}#falar select,#falar button{flex:1}
 body{grid-template:"cena info" auto "cena acoes" minmax(0,1fr) "mao mao" auto/minmax(0,1fr) 180px}
 body.mapa{grid-template:"cena" minmax(0,1fr)/minmax(0,1fr)}
@@ -39,7 +38,8 @@ body.mapa{grid-template:"cena" minmax(0,1fr)/minmax(0,1fr)}
 .corpo{grid-area:c;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}.corpo>*{flex:none}
 .item{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}button:disabled{opacity:.55}.cor{width:30px;height:30px;padding:0;margin:3px;border-radius:50%}
 .c{box-shadow:inset 0 10px 12px #fff5,inset 0 -10px 12px #0004,0 3px 6px #0006}
-html.em-pe.digitando .painel,html.em-pe.digitando #gaveta{right:auto;left:0;width:48%}html.em-pe.digitando .painel{grid-template:"t x" auto "c c" minmax(0,1fr)/1fr auto}html.em-pe.digitando .palco{display:none}
+#cena>#bSentar{top:auto;height:auto;padding:8px 14px;border-radius:20px}
+@media(orientation:portrait){body{grid-template:"cena" minmax(0,1fr) "info" auto "acoes" auto "mao" auto/minmax(0,1fr)}body.mapa{grid-template:"cena" minmax(0,1fr)/minmax(0,1fr)}#acoes{justify-content:center}#bolha{right:10px!important}}
 </style>
 <div id="cena"></div>
 <div id="info" aria-live="polite">Conectando…</div>
@@ -255,12 +255,12 @@ const explorationLayer=(()=>{
  const base=el('div',topo+'left:14px;bottom:14px;width:104px;height:104px;border-radius:50%;background:#0004;touch-action:none;display:none'),bola=el('div','position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;background:#fff;pointer-events:none','',base);
  const modal=el('div','position:fixed;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--p);border:3px solid var(--a);border-radius:16px;padding:12px;width:310px;max-height:94%;overflow:auto;text-align:center;display:none','',document.body);
  let dedo=null;
- const mover=e=>{if(e.pointerId!==dedo)return;const r=base.getBoundingClientRect();let x=(e.clientX-r.left-52)/40,y=(e.clientY-r.top-52)/40;if(document.documentElement.classList.contains('em-pe'))[x,y]=[y,-x];const m=Math.max(1,Math.hypot(x,y));eu.dx=x/m;eu.dy=y/m;bola.style.transform=`translate(${eu.dx*34}px,${eu.dy*34}px)`};
+ const mover=e=>{if(e.pointerId!==dedo)return;const r=base.getBoundingClientRect();let x=(e.clientX-r.left-52)/40,y=(e.clientY-r.top-52)/40;const m=Math.max(1,Math.hypot(x,y));eu.dx=x/m;eu.dy=y/m;bola.style.transform=`translate(${eu.dx*34}px,${eu.dy*34}px)`};
  const solta=e=>{if(e&&e.pointerId!==dedo)return;dedo=null;eu.dx=eu.dy=0;bola.style.transform=''};
  base.onpointerdown=e=>{dedo=e.pointerId;base.setPointerCapture(dedo);mover(e)};base.onpointermove=mover;base.onpointerup=base.onpointercancel=solta;
  function fecha(){if(!aberta)return;clearTimeout(aberta.tempo);aberta=null;modal.style.display='none'}
  function mostrar(v){on=v&&!classico&&!!T;document.body.classList.toggle('mapa',on);base.style.display=on?'block':'none';ver.style.display=classico||on?'none':'';acao.style.display='none';aviso.style.display=on?'':'none';fecha();solta();canal(on?0:atual)}
- modo.id='bModo';aviso.id='aviso';
+ acao.id='bSentar';modo.id='bModo';aviso.id='aviso';
  function rotulo(){modo.textContent=classico?'Modo: Só UNO':'Modo: UNO + Mapa'}
  modo.onclick=()=>{classico=!classico;try{localStorage.modo=classico?'classico':'mapa'}catch(e){}rotulo();if(classico){entrar(1);mostrar(false)}else mostrar(true)};
  ver.onclick=()=>mostrar(true);
@@ -376,8 +376,6 @@ setInterval(()=>{const resta=s&&!s.win?60-(Date.now()-t0)/1000:99;relogio.style.
  if(resta<=10&&resta>0&&s.p[s.turn].id===pid)bip(880);if(s&&s.ini!==ultima){if(ultima&&s.msg.startsWith('Robô'))bip(440);ultima=s.ini}},1000);
 }
 // ===== orientação estável (o teclado não muda o giro) e música lofi gerada no aparelho =====
-function orienta(){const e=document.activeElement,d=document.documentElement;if(!d||!d.classList.toggle)return;if(e&&e.tagName==='INPUT'){d.classList.toggle('digitando',true);return}
- d.classList.toggle('digitando',false);const w=innerWidth,h=innerHeight;d.classList.toggle('em-pe',h>w);d.style.setProperty&&(d.style.setProperty('--w',w+'px'),d.style.setProperty('--h',h+'px'))}
 const musica=(()=>{let ctx=null,passo=0,ligada=true;try{ligada=localStorage.musica!=='0'}catch(e){}
  const nota=(f,t,d,v,tipo)=>{const o=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();o.type=tipo;o.frequency.value=f;fl.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(fl);fl.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d)};
  const AC=[[220,262,330,392],[175,220,262,330],[131,165,196,247],[196,247,294,330]];
@@ -400,9 +398,9 @@ function joga(i,cor){const j=JSON.parse(JSON.stringify(s)),eu=j.p[j.turn],c=j.h[
  if(c[1]==='T'){const v=[0,2,4,8][Math.random()*4|0];compra(j,alvo.id,v);if(v)passo=2;j.spin++;j.roleta={v,n:alvo.n};j.msg='Roleta: '+alvo.n+' comprou '+v}
  if(!j.h[eu.id].length)j.win=eu.n;else j.turn=((j.turn+j.dir*passo)%j.p.length+j.p.length)%j.p.length;salva(j)}
 function comprar(forcado){if(forcado!==true&&!s.drew&&s.h[s.p[s.turn].id].some(pode))return $('info').textContent='Você tem uma carta jogável!';
- const j=JSON.parse(JSON.stringify(s)),id=j.p[j.turn].id;let passa=j.drew;
- if(!j.drew){compra(j,id,1);passa=forcado===true||!pode(j.h[id].at(-1));j.msg=s.p[s.turn].n+(passa?' comprou e passou':' comprou uma carta jogável')}else j.msg=s.p[s.turn].n+' passou';
- j.drew=passa?0:1;if(passa)j.turn=prox(1);salva(j)}
+ const j=JSON.parse(JSON.stringify(s)),id=j.p[j.turn].id;
+ if(!j.drew){compra(j,id,1);j.msg=s.p[s.turn].n+' comprou e passou'}else j.msg=s.p[s.turn].n+' passou';
+ j.drew=0;j.turn=prox(1);salva(j)}
 let marca=0;const relogio=document.createElement('div');relogio.style.cssText='position:absolute;bottom:6px;right:8px;z-index:1;background:var(--p);border-radius:8px;padding:2px 8px';$('cena').append(relogio);
 setInterval(()=>{relogio.style.display=s&&!s.win?'':'none';if(!s||s.win)return;if(s.ini!==marca){marca=s.ini;t0=Date.now()}
  const passou=(Date.now()-t0)/1000,v=s.p[s.turn];relogio.textContent='⏱ '+Math.max(0,Math.ceil(60-passou))+'s';
@@ -446,7 +444,7 @@ function ouvir(p,cb,erro){const es=new EventSource(url(p));let n=0;
  es.addEventListener('put',ler);es.addEventListener('patch',ler);es.addEventListener('cancel',erro);es.onerror=erro;return()=>{fim=true;es.close()}}
 const banco={doc:p=>({set:o=>pedir(p,'PUT',o),delete:()=>pedir(p,'DELETE'),onSnapshot:(cb,e)=>ouvir(p,v=>cb({exists:v!==null,data:()=>v}),e)}),
  collection:p=>{const q={orderBy:()=>q,limit:()=>q,onSnapshot:(cb,e)=>ouvir(p,v=>{let d=Object.entries(v||{}).map(([id,x])=>({id,data:()=>x}));if(p.endsWith('chat'))d=d.sort((x,y)=>y.data().t-x.data().t).slice(0,30);cb({docs:d})},e)};return q}};
-(async()=>{await 0;montaUX();orienta();window.onresize=orienta;document.addEventListener('focusout',()=>setTimeout(orienta,400));document.addEventListener('focusin',orienta);document.addEventListener('pointerdown',()=>musica.inicia());$('env').addEventListener&&$('env').addEventListener('click',()=>$('msg').focus());
+(async()=>{await 0;montaUX();document.addEventListener('pointerdown',()=>{musica.inicia();try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}});$('env').addEventListener&&$('env').addEventListener('click',()=>$('msg').focus());
  if(!valido(base)){$('info').textContent='Cole o endereço do seu banco Firebase (começa com https://)';const n=document.createElement('input');n.placeholder='https://…';$('acoes').append(n);
   botao('acoes','Conectar',()=>{const u=n.value.trim().replace(/\/+$/,'');if(!valido(u))return $('info').textContent='Endereço inválido. Copie o da aba Dados do Realtime Database.';try{localStorage.base=u}catch(e){}location.hash='db='+encodeURIComponent(u);location.reload()});return}
  try{localStorage.base=base}catch(e){}
