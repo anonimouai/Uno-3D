@@ -19,12 +19,11 @@ input{background:var(--p);border:2px solid var(--a);min-width:0}
 .tela{position:fixed;inset:0;display:none;place-content:center;justify-items:center;gap:10px;background:#0008;color:#fff;z-index:2}
 #roda{width:200px;height:200px;border-radius:50%;position:relative;background:conic-gradient(#69b95a 25%,#4fb3d9 0 50%,#e0a100 0 75%,#e8584f 0)}
 #roda b{position:absolute;font-size:34px}#seta{position:absolute;left:96px;top:25px;width:8px;height:75px;background:#fff;border-radius:4px;transform-origin:bottom}
-@media(orientation:landscape){body{display:grid;grid-template:"cena info" auto "cena acoes" auto "cena chat" minmax(0,1fr) "mao falar" auto/minmax(0,1fr) 34%}
+body{display:grid;grid-template:"cena info" auto "cena acoes" auto "cena chat" minmax(0,1fr) "mao falar" auto/minmax(0,1fr) 34%}
 #cena{grid-area:cena;min-height:0}#info{grid-area:info;font-size:13px}#acoes{grid-area:acoes}#mao{grid-area:mao}#chat{grid-area:chat;height:auto;min-height:0}#falar{grid-area:falar}
-body.mapa{grid-template:"cena chat" minmax(0,1fr) "cena falar" auto/minmax(0,1fr) 30%}body.mapa #info,body.mapa #acoes,body.mapa #mao{display:none}}
-#deite{display:none}@media(orientation:portrait){#deite{display:grid;position:fixed;inset:0;z-index:9;place-content:center;background:var(--p);font-size:22px;text-align:center}}
+body.mapa{grid-template:"cena chat" minmax(0,1fr) "cena falar" auto/minmax(0,1fr) 30%}body.mapa #info,body.mapa #acoes,body.mapa #mao{display:none}
+@media(orientation:portrait){html{overflow:hidden}body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-origin:top left;transform:translateX(100vw) rotate(90deg)}}
 </style>
-<div id="deite">Deite o celular para jogar 🔄</div>
 <div id="cena"></div>
 <div id="info" aria-live="polite">Conectando…</div>
 <div class="barra" id="acoes"></div>
@@ -98,7 +97,7 @@ const explorationLayer=(()=>{
  const base=el('div',topo+'left:14px;bottom:14px;width:104px;height:104px;border-radius:50%;background:#0004;touch-action:none;display:none'),bola=el('div','position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;background:#fff;pointer-events:none','',base);
  const modal=el('div','position:fixed;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--p);border:3px solid var(--a);border-radius:16px;padding:12px;width:250px;text-align:center;display:none','',document.body);
  let dedo=null;
- const mover=e=>{if(e.pointerId!==dedo)return;const r=base.getBoundingClientRect();let x=(e.clientX-r.left-52)/40,y=(e.clientY-r.top-52)/40;const m=Math.max(1,Math.hypot(x,y));eu.dx=x/m;eu.dy=y/m;bola.style.transform=`translate(${eu.dx*34}px,${eu.dy*34}px)`};
+ const mover=e=>{if(e.pointerId!==dedo)return;const r=base.getBoundingClientRect();let x=(e.clientX-r.left-52)/40,y=(e.clientY-r.top-52)/40;if(innerHeight>innerWidth)[x,y]=[y,-x];const m=Math.max(1,Math.hypot(x,y));eu.dx=x/m;eu.dy=y/m;bola.style.transform=`translate(${eu.dx*34}px,${eu.dy*34}px)`};
  const solta=e=>{if(e&&e.pointerId!==dedo)return;dedo=null;eu.dx=eu.dy=0;bola.style.transform=''};
  base.onpointerdown=e=>{dedo=e.pointerId;base.setPointerCapture(dedo);mover(e)};base.onpointermove=mover;base.onpointerup=base.onpointercancel=solta;
  function fecha(){if(!aberta)return;clearTimeout(aberta.tempo);aberta=null;modal.style.display='none'}
