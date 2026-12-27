@@ -24,6 +24,12 @@ body{display:grid;grid-template:"cena info" auto "cena acoes" auto "cena chat" m
 body.mapa{grid-template:"cena chat" minmax(0,1fr) "cena falar" auto/minmax(0,1fr) 30%}body.mapa #info,body.mapa #acoes,body.mapa #mao{display:none}
 @media(orientation:portrait){html{overflow:hidden}body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-origin:top left;transform:translateX(100vw) rotate(90deg)}}
 #falar{flex-wrap:wrap;align-content:center;align-items:center}#falar input{flex:1 1 100%}#falar select,#falar button{flex:1}
+body{grid-template:"cena info" auto "cena acoes" minmax(0,1fr) "mao mao" auto/minmax(0,1fr) 180px}
+body.mapa{grid-template:"cena" minmax(0,1fr)/minmax(0,1fr)}
+#gaveta{display:none;flex-direction:column;position:fixed;z-index:5;top:0;bottom:0;right:0;width:min(320px,70%);background:var(--p);box-shadow:-4px 0 12px #0006}#gaveta #chat{flex:1}
+#bolha{position:fixed;z-index:4;right:10px;bottom:104px;border-radius:24px;box-shadow:0 2px 6px #0006}body.mapa #bolha{bottom:72px}
+#cena button{font-size:13px;padding:6px 10px}#mao{justify-content:safe center;padding-top:10px}
+.c{width:54px;height:78px;font-size:30px;border-radius:14px;text-shadow:0 2px 3px #0008;box-shadow:0 3px 6px #0006}.c:disabled{opacity:.6;filter:saturate(.7)}.c:not(:disabled){outline:3px solid #ffd23f;transform:translateY(-6px)}
 </style>
 <div id="cena"></div>
 <div id="info" aria-live="polite">Conectando…</div>
@@ -35,7 +41,7 @@ body.mapa{grid-template:"cena chat" minmax(0,1fr) "cena falar" auto/minmax(0,1fr
 <div class="tela" id="giro"><div id="roda"><b style="right:45px;top:40px">0</b><b style="right:45px;bottom:40px">2</b><b style="left:45px;bottom:40px">4</b><b style="left:45px;top:40px">8</b><div id="seta"></div></div><h2 id="res"></h2></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const $=i=>document.getElementById(i),COR={r:'#e8584f',g:'#4f9e42',b:'#2f8fc4',y:'#d49400',w:'#3d3346'},NOME={r:'Vermelho',g:'Verde',b:'Azul',y:'Amarelo'};
+const $=i=>document.getElementById(i),COR={r:'#e0262f',g:'#1f9d3a',b:'#1273d4',y:'#e09a00',w:'#3d3346'},NOME={r:'Vermelho',g:'Verde',b:'Azul',y:'Amarelo'};
 const face=c=>({S:'⊘',R:'⇄','+':'+2',W:'★',T:'🎯'}[c[1]]||c[1]);
 let pid;try{pid=localStorage.pid}catch(e){}
 pid=pid||Math.random().toString(36).slice(2,10);try{localStorage.pid=pid}catch(e){}
@@ -147,6 +153,9 @@ Névoa Roxa|Purple Mist|Niebla Púrpura
 Pulso Espiritual|Spirit Pulse|Pulso Espiritual
 Nenhuma|None|Ninguna
 Salvar|Save|Guardar
+Tradução do chat (não muda o idioma do jogo)|Chat translation (game language unchanged)|Traducción del chat (no cambia el idioma del juego)
+Ganhe moedas: vitória 50, partida 15, desafio 10|Earn coins: win 50, match 15, challenge 10|Gana monedas: victoria 50, partida 15, desafío 10
+Sem conexão com o banco.|No connection to the database.|Sin conexión con la base de datos.
 Moedas insuficientes|Not enough coins|Faltan monedas
 moedas|coins|monedas`.split('\n').map(x=>x.split('|')).sort((a,b)=>b[0].length-a[0].length);
  const t=s=>{const i=l==='en'?1:l==='es'?2:0;if(!i)return s;const u=[];for(const d of D)if(s.includes(d[0])){s=s.split(d[0]).join('\x01'+u.length+'\x02');u.push(d[i])}return s.replace(/\x01(\d+)\x02/g,(m,n)=>u[n])};
@@ -224,7 +233,7 @@ const explorationLayer=(()=>{
  const TIPOS=['Calibrar','Fiação','Sequência'],eu={x:0,z:3,dx:0,dy:0};let on=false,classico=false,mapa,cam2,av={},outros={},tarefas=[],pontos=0,aberta=null,zona='',antes=0,enviado=0,rodada='';
  try{classico=localStorage.modo==='classico'}catch(e){}
  const topo='position:absolute;z-index:1;';
- const modo=el('button',topo+'top:8px;left:8px'),ver=el('button',topo+'top:56px;left:8px','Mapa'),acao=el('button',topo+'right:12px;bottom:16px;display:none'),aviso=el('div',topo+'top:8px;left:50%;transform:translateX(-50%);background:var(--p);border-radius:10px;padding:4px 10px;font-size:13px;white-space:nowrap');
+ const modo=el('button',topo+'top:8px;left:8px'),ver=el('button',topo+'top:48px;left:8px','Mapa'),acao=el('button',topo+'right:12px;bottom:16px;display:none'),aviso=el('div',topo+'top:8px;left:50%;transform:translateX(-50%);background:var(--p);border-radius:10px;padding:4px 10px;font-size:13px;white-space:nowrap');
  const base=el('div',topo+'left:14px;bottom:14px;width:104px;height:104px;border-radius:50%;background:#0004;touch-action:none;display:none'),bola=el('div','position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;background:#fff;pointer-events:none','',base);
  const modal=el('div','position:fixed;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--p);border:3px solid var(--a);border-radius:16px;padding:12px;width:310px;max-height:94%;overflow:auto;text-align:center;display:none','',document.body);
  let dedo=null;
@@ -245,11 +254,11 @@ const explorationLayer=(()=>{
   puzzlesLayer[i][1](area,()=>{if(aberta===tk)ganha(t)},()=>aberta===tk)}
  let alvo=null;
  acao.onpointerdown=()=>{if(!alvo)return;if(alvo.mesa){entrar(alvo.mesa);mostrar(false)}else abre(alvo)};
- function nome(txt,x,y,z){const n=new T.Sprite(new T.SpriteMaterial({map:tex(256,48,c=>{c.fillStyle='#fffaf2';c.fillRect(0,0,256,48);c.fillStyle='#4a3b32';c.font='bold 24px sans-serif';c.textAlign='center';c.fillText(txt,128,32)})}));n.scale.set(4,.75,1);n.position.set(x,y,z);return n}
+ function nome(txt,x,y,z){const n=new T.Sprite(new T.SpriteMaterial({map:tex(256,48,c=>{c.fillStyle='#fffaf2';c.fillRect(0,0,256,48);c.fillStyle='#4a3b32';c.font='bold 24px sans-serif';c.textAlign='center';c.fillText(txt,128,32)})}));n.scale.set(3,.56,1);n.position.set(x,y,z);return n}
  if(T){mapa=new T.Scene();cam2=new T.PerspectiveCamera(50,1,.1,200);mapa.add(new T.HemisphereLight('#ffffff','#9ccf8a',1));
   add(mapa,B,'#b8e9b0',0,-.5,0,42,1,36);add(mapa,B,'#e9d8b4',0,.02,0,32,.02,3);add(mapa,B,'#e9d8b4',0,.03,3,3,.02,24);
-  MESAS.forEach(([x,z],i)=>{add(mapa,C,'#a9825f',x,.6,z,.4,1.2,.4);add(mapa,C,'#e9c9a0',x,1.25,z,1.8,.2,1.8);mapa.add(nome('Mesa '+(i+1),x,3,z))});
-  ZONAS.forEach(([n,x,z,c,f])=>{add(mapa,C,c,x,.05,z,4,.1,4);for(const d of[-2.5,2.5]){if(f===0){add(mapa,C,'#a9825f',x+d,.8,z,.25,1.6,.25);add(mapa,S,c,x+d,2.2,z,1.1,1.1,1.1)}else if(f===1)add(mapa,K,c,x+d,1.5,z,.6,3,.6);else add(mapa,B,c,x+d,.7,z,1,1.4,1)}mapa.add(nome(n,x,4.8,z))})}
+  MESAS.forEach(([x,z],i)=>{add(mapa,C,'#94bf8c',x+.3,.05,z+.3,2.2,.02,2.2);add(mapa,C,'#a9825f',x,.6,z,.4,1.2,.4);add(mapa,C,'#e9c9a0',x,1.25,z,1.8,.2,1.8);mapa.add(nome('Mesa '+(i+1),x,3,z))});
+  ZONAS.forEach(([n,x,z,c,f])=>{add(mapa,C,'#6f9a68',x,.035,z,4.3,.1,4.3);add(mapa,C,c,x,.05,z,4,.1,4);for(const d of[-2.5,2.5]){if(f===0){add(mapa,C,'#a9825f',x+d,.8,z,.25,1.6,.25);add(mapa,S,c,x+d,2.2,z,1.1,1.1,1.1)}else if(f===1)add(mapa,K,c,x+d,1.5,z,.6,3,.6);else add(mapa,B,c,x+d,.7,z,1,1.4,1)}mapa.add(nome(n,x,4.8,z))})}
  function avatar(id,c,n){if(!av[id]){const g=cosmeticsLayer.criar(id,c%4,true,false);g.scale.set(.7,.7,.7);g.add(nome(n,0,4.6,0));mapa.add(g);av[id]=g}return av[id]}
  const cor=id=>id.charCodeAt(0)%4,livre=(x,z)=>Math.abs(x)<20&&Math.abs(z)<17&&!MESAS.some(m=>Math.hypot(x-m[0],z-m[1])<2.5)&&!ZONAS.some(q=>[-2.5,2.5].some(d=>Math.hypot(x-q[1]-d,z-q[2])<1));
  let ultimo=0;
@@ -279,13 +288,13 @@ const cosmeticsLayer=(()=>{
  const PELE=['#ffd9bd','#f1c27d','#c68642','#8d5524','#5c3a21'],COR_C=['#2b2630','#4a2c1c','#e8a23d','#e8584f','#4fb3d9','#f2f2f2'],CAB=['Curto','Espetado','Longo'],GEN=['Prefiro não dizer','Feminino','Masculino','Não binário','Outro (escreva)'];
  const ler=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}},grava=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
  let saldo=ler('moedas',0),tenho=ler('itens',[]),perfil=ler('perfil',{genero:GEN[0],idade:'',skinColor:0,hairStyle:0,hairColor:0,outfitId:0,auraId:0}),looks={};
- const hud=document.createElement('div');hud.style.cssText='position:absolute;z-index:1;left:8px;top:104px;display:flex;gap:6px;align-items:center';$('cena').append(hud);
- const abrir=document.createElement('button');hud.append(abrir);const mostra=()=>abrir.textContent='⚙️ Perfil e Armário · 🪙'+saldo;
+ const hud=document.createElement('div');hud.style.cssText='position:absolute;z-index:1;left:8px;top:88px;display:flex;gap:6px;align-items:center';$('cena').append(hud);
+ const abrir=document.createElement('button');hud.append(abrir);const mostra=()=>abrir.textContent='⚙️ 🪙'+saldo;
  function moedas(n){saldo+=n;grava('moedas',saldo);mostra()}
  function premio(){if(!s||!s.win||!s.p.some(p=>p.id===pid)||ler('pago',0)===s.ini)return;grava('pago',s.ini);moedas(s.p.find(p=>p.id===pid).n===s.win?50:15)}
  const liso={};function brilho(c){return liso[c]||(liso[c]=new T.MeshBasicMaterial({color:c,transparent:true,opacity:.55,depthWrite:false}))}
  function peca(g,geo,c,x,y,z,a,b,d){return add(g,geo,c,x,y,z,a,b,d)}
- function criar(id,i,andando,sentado){const v=explorationLayer.classico?null:looks[id],base=LOOK[i];
+ function criar(id,i,andando,sentado,prova){const v=prova||(explorationLayer.classico?null:looks[id]),base=LOOK[i];
   if(!v)return boneco(base,andando);
   try{const r=ROUPA[v.outfitId]||ROUPA[0],cab=COR_C[v.hairColor]||base[0],g=boneco([cab,r[2]||base[1],0,PELE[v.skinColor]],andando),P=(...a)=>peca(g,...a);
    if(v.hairStyle==1)for(const x of[-.45,0,.45])P(K,cab,x,3.15,0,.25,.6,.25);
@@ -299,23 +308,45 @@ const cosmeticsLayer=(()=>{
    return g}catch(e){return boneco(base,andando)}}
  const publico=()=>({skinColor:perfil.skinColor,hairStyle:perfil.hairStyle,hairColor:perfil.hairColor,outfitId:perfil.outfitId,auraId:perfil.auraId});
  function iniciar(){mostra();banco.collection('perfil').onSnapshot(q=>{looks={};q.docs.forEach(d=>looks[d.id]=d.data());explorationLayer.refaz();desenha3D()},()=>{});banco.doc('perfil/'+pid).set(publico()).catch(()=>{})}
- abrir.onclick=()=>{const m=document.createElement('div');m.style.cssText='position:fixed;z-index:4;inset:3% 6%;overflow:auto;background:var(--p);border:3px solid var(--a);border-radius:16px;padding:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;align-content:start';document.body.append(m);
+ abrir.onclick=()=>{const m=document.createElement('div');m.style.cssText='position:fixed;z-index:4;inset:3% 3% 3% 170px;overflow:auto;background:var(--p);border:3px solid var(--a);border-radius:16px;padding:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;align-content:start';document.body.append(m);
   const no=(tag,txt,pai=m)=>{const e=document.createElement(tag);e.textContent=txt||'';pai.append(e);return e};
   const lista=(nome,ops,val)=>{no('label',nome);const e=no('select');e.style.cssText='font:inherit';ops.forEach((o,i)=>no('option',o,e).value=i);e.value=val;return e};
   const item=(tipo,l)=>l.map((x,i)=>x[0]+(x[1]&&!tenho.includes(tipo+i)?' 🔒 '+x[1]+' moedas':''));
   const L=['pt-BR','en','es'],id=lista('Idioma',['Português','English','Español'],L.indexOf(i18n.lang));
   const gen=lista('Gênero',GEN,Math.max(0,GEN.indexOf(perfil.genero)));no('label','Outro (escreva)');const outro=no('input');outro.maxLength=20;outro.value=GEN.includes(perfil.genero)?'':perfil.genero;
   no('label','Idade');const idade=no('input');idade.type='number';idade.value=perfil.idade;
-  const pele=lista('Cor de pele',['1','2','3','4','5'],perfil.skinColor),cab=lista('Cabelo',CAB,perfil.hairStyle),cor=lista('Cor do cabelo',['1','2','3','4','5','6'],perfil.hairColor);
-  [...pele.options].forEach((o,i)=>o.style.background=PELE[i]);[...cor.options].forEach((o,i)=>o.style.background=COR_C[i]);
-  const roupa=lista('Roupa',item('r',ROUPA),perfil.outfitId),aura=lista('Aura',item('a',AURA),perfil.auraId),aviso=no('b',''),fim=no('div');
+  const cores=(nome,l,val)=>{no('label',nome);const d=no('div'),o={value:val},bs=l.map((c,i)=>{const b=no('button','',d);b.setAttribute('aria-label',nome+' '+(i+1));b.style.cssText='width:24px;height:24px;padding:0;margin:2px;border-radius:50%;background:'+c;b.onclick=()=>{o.value=i;ve()};return b}),ve=()=>bs.forEach((b,i)=>b.style.outline=i==o.value?'3px solid var(--t)':'none');ve();return o};
+  const pele=cores('Cor de pele',PELE,perfil.skinColor),cab=lista('Cabelo',CAB,perfil.hairStyle),cor=cores('Cor do cabelo',COR_C,perfil.hairColor);
+  const roupa=lista('Roupa',item('r',ROUPA),perfil.outfitId),aura=lista('Aura',item('a',AURA),perfil.auraId),aviso=no('b','');no('small','Ganhe moedas: vitória 50, partida 15, desafio 10');const fim=no('div');let para=()=>{};
+  if(T){const palco=document.createElement('div');palco.style.cssText='position:fixed;z-index:4;left:8px;top:10%;width:155px;height:75%;background:#bfe6ff;border-radius:16px';document.body.append(palco);
+   const r=new T.WebGLRenderer({antialias:true,alpha:true}),cena=new T.Scene(),cam=new T.PerspectiveCamera(40,.6,.1,50);r.setSize(155,250);r.domElement.style.cssText='width:100%;height:100%';palco.append(r.domElement);cena.add(new T.HemisphereLight('#ffffff','#9ccf8a',1));cam.position.set(0,2.6,8);cam.lookAt(0,1.9,0);
+   let g=null,chave='',vivo=true;(function gira(){if(!vivo)return;requestAnimationFrame(gira);const v={skinColor:+pele.value,hairStyle:+cab.value,hairColor:+cor.value,outfitId:+roupa.value,auraId:+aura.value},k=JSON.stringify(v);if(k!==chave){chave=k;if(g)cena.remove(g);g=criar(pid,0,true,false,v);cena.add(g)}g.rotation.y+=.02;r.render(cena,cam)})();
+   para=()=>{vivo=false;palco.remove();r.dispose();r.forceContextLoss&&r.forceContextLoss()}}
   no('button','Salvar',fim).onclick=()=>{const quer=[['r',+roupa.value,ROUPA],['a',+aura.value,AURA]].filter(([t,i,l])=>l[i][1]&&!tenho.includes(t+i)),custo=quer.reduce((n,[t,i,l])=>n+l[i][1],0);
    if(custo>saldo)return aviso.textContent='Moedas insuficientes';quer.forEach(([t,i])=>tenho.push(t+i));grava('itens',tenho);moedas(-custo);
-   perfil={genero:gen.value==4?outro.value.trim():GEN[gen.value],idade:idade.value,skinColor:+pele.value,hairStyle:+cab.value,hairColor:+cor.value,outfitId:+roupa.value,auraId:+aura.value};grava('perfil',perfil);
+   perfil={genero:gen.value==4?outro.value.trim():GEN[gen.value],idade:idade.value,skinColor:+pele.value,hairStyle:+cab.value,hairColor:+cor.value,outfitId:+roupa.value,auraId:+aura.value};grava('perfil',perfil);para();
    banco.doc('perfil/'+pid).set(publico()).catch(()=>{});m.remove();if(L[id.value]!==i18n.lang)i18n.set(L[id.value])};
-  no('button','Fechar',fim).onclick=()=>m.remove()};
+  no('button','Fechar',fim).onclick=()=>{para();m.remove()}};
  return{criar,iniciar,moedas,premio};
 })();
+let alterna=()=>{};
+function montaUX(){
+// ===== UX: chat recolhido, som curto =====
+const gaveta=document.createElement('div'),bolha=document.createElement('button'),lido={};
+gaveta.id='gaveta';bolha.id='bolha';bolha.textContent='💬';bolha.setAttribute('aria-label','Chat');
+const topoChat=document.createElement('div');topoChat.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-size:13px';
+const rotuloChat=document.createElement('span'),fechaChat=document.createElement('button');rotuloChat.textContent='Tradução do chat (não muda o idioma do jogo)';fechaChat.textContent='✕';topoChat.append(rotuloChat,fechaChat);
+gaveta.append(topoChat,$('chat'),$('falar'));document.body.append(gaveta,bolha);
+let aberto=false;const pintaChat=mostraChat;
+function selo(){if(aberto)lido[cpre]=Date.now();const n=aberto?0:falas.filter(f=>!f.id.endsWith(pid)&&f.t>(lido[cpre]||0)).length;bolha.textContent=n?'💬 '+n:'💬'}
+mostraChat=()=>{pintaChat();selo()};
+alterna=function(v){aberto=v;gaveta.style.display=v?'flex':'none';if(v)mostraChat();else selo()}
+bolha.onclick=()=>alterna(!aberto);fechaChat.onclick=()=>alterna(false);
+let audio=null,ultima=0;document.addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}});
+function bip(f){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.12)}
+setInterval(()=>{const resta=s&&!s.win?60-(Date.now()-t0)/1000:99;relogio.style.background=resta<=10?'#d8383f':'var(--p)';relogio.style.color=resta<=10?'#fff':'';
+ if(resta<=10&&resta>0&&s.p[s.turn].id===pid)bip(880);if(s&&s.ini!==ultima){if(ultima&&s.msg.startsWith('Robô'))bip(440);ultima=s.ini}},1000);
+}
 // regras
 function baralho(){const d=[];for(const c of'rgby'){d.push(c+0);for(const v of'123456789SR+')d.push(c+v,c+v)}for(let i=0;i<4;i++)d.push('wW','wT');return d.sort(()=>Math.random()-.5)}
 function compra(j,id,n){while(n--){if(!j.deck.length){const topo=j.pile.pop();j.deck=j.pile.sort(()=>Math.random()-.5);j.pile=[topo];if(!j.deck.length)j.deck=baralho()}j.h[id].push(j.deck.pop())}}
@@ -378,7 +409,7 @@ function ouvir(p,cb,erro){const es=new EventSource(url(p));let n=0;
  es.addEventListener('put',ler);es.addEventListener('patch',ler);es.addEventListener('cancel',erro);es.onerror=erro;return()=>{fim=true;es.close()}}
 const banco={doc:p=>({set:o=>pedir(p,'PUT',o),delete:()=>pedir(p,'DELETE'),onSnapshot:(cb,e)=>ouvir(p,v=>cb({exists:v!==null,data:()=>v}),e)}),
  collection:p=>{const q={orderBy:()=>q,limit:()=>q,onSnapshot:(cb,e)=>ouvir(p,v=>{let d=Object.entries(v||{}).map(([id,x])=>({id,data:()=>x}));if(p.endsWith('chat'))d=d.sort((x,y)=>y.data().t-x.data().t).slice(0,30);cb({docs:d})},e)};return q}};
-(async()=>{await 0;
+(async()=>{await 0;montaUX();
  if(!valido(base)){$('info').textContent='Cole o endereço do seu banco Firebase (começa com https://)';const n=document.createElement('input');n.placeholder='https://…';$('acoes').append(n);
   botao('acoes','Conectar',()=>{const u=n.value.trim().replace(/\/+$/,'');if(!valido(u))return $('info').textContent='Endereço inválido. Copie o da aba Dados do Realtime Database.';try{localStorage.base=u}catch(e){}location.hash='db='+encodeURIComponent(u);location.reload()});return}
  try{localStorage.base=base}catch(e){}
@@ -387,7 +418,7 @@ const banco={doc:p=>({set:o=>pedir(p,'PUT',o),delete:()=>pedir(p,'DELETE'),onSna
  conv.onclick=()=>{const l=SITE+(base===BANCO?'':'#db='+encodeURIComponent(base)),mostra=()=>$('info').textContent=l;navigator.clipboard?navigator.clipboard.writeText(l).then(()=>conv.textContent='Link copiado',mostra):mostra()};
  const erro=()=>$('info').textContent='Sem conexão com o banco. Confira o endereço e as regras do Firebase.';
  setInterval(()=>{const eu=todos.find(p=>p.id===pid);if(eu)db.doc('jogadores/'+pid).set({n:eu.n,t:eu.t,v:Date.now()}).catch(()=>{});atualiza();limpaChat()},20000);
- i18n.ligar();explorationLayer.iniciar();cosmeticsLayer.iniciar()})();
+ i18n.ligar();alterna(false);explorationLayer.iniciar();cosmeticsLayer.iniciar()})();
 function entrar(n){if(n===atual)return;if(todos.some(p=>p.id===pid))sair();desliga.forEach(f=>f());atual=n;
  const pre=n?'m'+n+'/':'geral/';db={doc:p=>banco.doc(pre+p),collection:p=>banco.collection(pre+p)};s=null;giro=null;todos=[];gente=[];visto='';desenha();
  const erro=()=>$('info').textContent='Sem conexão com o banco.';
