@@ -50,6 +50,10 @@ body,body.mapa{display:block;position:relative;overflow:hidden}
 .faisca{position:fixed;left:50%;top:42%;z-index:2;pointer-events:none;font-size:26px;font-weight:600;transition:transform .8s ease-out,opacity .8s}
 #cena>div:has(>button[aria-label]){top:48px!important}
 #cena>#bMapa{top:8px!important}
+#mao .c{text-shadow:0 0 3px #000,0 2px 3px #000}#mao .c.u{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:4px}
+#mao .c:disabled{opacity:.5;filter:grayscale(.7)}#mao .c:enabled{outline:3px solid #ffe600;transform:translateY(-6px)}
+#acoes .modo{font-size:22px;outline:3px solid #ffe600}#acoes .modo:disabled{opacity:.6}
+#ludo{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);height:74%;max-width:62%;aspect-ratio:1;object-fit:contain;border-radius:10px}body.mapa #ludo{display:none}
 </style>
 <div id="cena"></div>
 <div id="info" aria-live="polite">Conectando…</div>
@@ -71,12 +75,13 @@ function atualiza(){gente=todos.filter(p=>Date.now()-(p.v||p.t)<120000).sort((a,
  const k=JSON.stringify(gente);if(k!==visto){visto=k;if(!s)desenha()}}
 function limpaChat(){const velhas=falas.filter(f=>Date.now()-f.t>=180000);if(!velhas.length)return;
  falas=falas.filter(f=>!velhas.includes(f));velhas.forEach(f=>banco.doc(cpre+'chat/'+f.id).delete().catch(()=>{}));mostraChat()}
-function sair(){voz.sai();db.doc('jogadores/'+pid).delete().catch(()=>{});const i=s?s.p.findIndex(p=>p.id===pid):-1;if(i<0)return;
- const j=JSON.parse(JSON.stringify(s));j.p.splice(i,1);j.deck.unshift(...j.h[pid]);delete j.h[pid];
- if(j.p.length<2||j.p.every(p=>p.id==='bot'))return salva(null);
- if(i<j.turn)j.turn--;else if(i===j.turn){j.turn=j.dir>0?i%j.p.length:(i-1+j.p.length)%j.p.length;j.drew=0}
- j.turn%=j.p.length;j.msg=s.p[i].n+' saiu da mesa';salva(j)}
-function botaoSair(){botao('acoes','Sair da mesa',function(){if(this.dataset.ok){sair();explorationLayer.mostrar(true)}else{this.dataset.ok=1;this.textContent='Toque de novo para sair'}})}
+const robozinho=id=>String(id).startsWith('bot');
+// tira alguém da rodada: com menos de 2 humanos encerra; senão um robô assume o assento
+function tira(id){if(!s||s.win)return;const j=JSON.parse(JSON.stringify(s)),i=j.p.findIndex(p=>p.id===id);if(i<0)return;
+ if(j.p.filter(p=>p.id!==id&&!robozinho(p.id)).length<2)return salva(null);
+ const b='bot'+i;j.p[i]={id:b,n:'Robô'};for(const m of[j.h,j.pos,j.cor])if(m){m[b]=m[id];delete m[id]}j.msg=s.p[i].n+' saiu; o robô assumiu';salva(j)}
+function sair(){voz.sai();tira(pid);db.doc('jogadores/'+pid).delete().catch(()=>{})}
+function botaoSair(){botao('acoes','Levantar / Sair da mesa',function(){if(this.dataset.ok){sair();explorationLayer.mostrar(true)}else{this.dataset.ok=1;this.textContent='Toque de novo para sair'}})}
 
 // ===== i18n: a chave é o texto em português; o chat nunca é traduzido =====
 const i18n=(()=>{let l='pt-BR';try{l=localStorage.idioma||l}catch(e){}
@@ -207,7 +212,18 @@ Este app não permite usar o microfone. Abra o jogo pelo navegador.|This app can
 A voz não conectou com um jogador. Tente outra rede Wi-Fi.|Voice did not connect to a player. Try another Wi-Fi.|La voz no conectó con un jugador. Prueba otra red Wi-Fi.
 Visual|Look|Apariencia
 Moedas insuficientes|Not enough coins|Faltan monedas
-moedas|coins|monedas`.split('\n').map(x=>x.split('|')).sort((a,b)=>b[0].length-a[0].length);
+moedas|coins|monedas
+ capturou um peão| captured a token| capturó una ficha
+ moveu um peão| moved a token| movió una ficha
+Sem permissão para trocar o jogo.|No permission to switch games.|Sin permiso para cambiar de juego.
+ tirou | rolled | sacó 
+Rolar|Roll|Tirar
+Girando o dado…|Rolling the die…|Tirando el dado…
+Peão|Token|Ficha
+Levantar / Sair da mesa|Stand up / Leave table|Levantarse / Salir de la mesa
+Sair da partida|Leave match|Salir de la partida
+Jogar de novo|Play again|Jugar de nuevo
+ saiu; o robô assumiu| left; the bot took over| salió; el robot ocupó su lugar`.split('\n').map(x=>x.split('|')).sort((a,b)=>b[0].length-a[0].length);
  const t=s=>{const i=l==='en'?1:l==='es'?2:0;if(!i)return s;const u=[];for(const d of D)if(s.includes(d[0])){s=s.split(d[0]).join('\x01'+u.length+'\x02');u.push(d[i])}return s.replace(/\x01(\d+)\x02/g,(m,n)=>u[n])};
  function texto(n){if(n.parentElement&&n.parentElement.closest('#chat,script,style'))return;if(n.nodeValue!==n._o){n._o=t(n.nodeValue);if(n.nodeValue!==n._o)n.nodeValue=n._o}}
  function arvore(n){if(n.nodeType===3)return texto(n);if(n.nodeType!==1||n.id==='chat')return;if(n.placeholder&&n.placeholder!==n._p)n.placeholder=n._p=t(n.placeholder);n.childNodes.forEach(arvore)}
@@ -249,7 +265,7 @@ function desenha3D(){if(!T)return;mesa.children.slice().forEach(o=>{mesa.remove(
   const vez=s&&!s.win&&i===s.turn,depois=s&&!s.win&&i===prox(1);
   const n=new T.Sprite(new T.SpriteMaterial({depthTest:false,map:tex(256,64,c=>{c.fillStyle=vez?'#ffd45c':depois?'#bfe0ff':'#fffaf2';c.fillRect(0,0,256,64);c.fillStyle='#4a3b32';c.font='bold 28px sans-serif';c.textAlign='center';c.fillText(p.n+(s?' ('+s.h[p.id].length+')':''),128,42)})}));
   n.scale.set(2.4,.6,1);n.position.set(x,3.6,z);mesa.add(n);});
- if(s)s.pile.slice(-8).forEach((c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(1,1.5),new T.MeshBasicMaterial({map:tex(100,150,x=>{x.fillStyle='#fff';x.fillRect(0,0,100,150);x.fillStyle=COR[c[0]];x.fillRect(7,7,86,136);x.fillStyle='#fff';x.font='bold 56px sans-serif';x.textAlign='center';x.fillText(face(c),50,94)})}));
+ if(s&&!s.g)s.pile.slice(-8).forEach((c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(1,1.5),new T.MeshBasicMaterial({map:tex(100,150,x=>{x.fillStyle='#fff';x.fillRect(0,0,100,150);x.fillStyle=COR[c[0]];x.fillRect(7,7,86,136);x.fillStyle='#fff';x.font='bold 56px sans-serif';x.textAlign='center';x.fillText(face(c),50,94)})}));
   const h=[...c+i].reduce((v,l)=>v+l.charCodeAt(0),0);m.rotation.set(-Math.PI/2,0,(h%9-4)/7);m.position.set((h%5-2)/6,1.37+i*.015,(h%3-1)/5);mesa.add(m)})}
 
 // ===== puzzlesLayer: cada função sorteia um desafio novo em "a" =====
@@ -441,7 +457,7 @@ function salvaNome(v){v=String(v||'').trim().slice(0,12);if(!v)return nome();try
 const socialLayer=(()=>{
  const ler=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}},grava=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
  let ctx=null,mudo=ler('mudo',false),st=ler('stats',{j:0,v:0,q:0}),emotes={},top=[];
- const SONS={carta:[520],compra:[300],moeda:[880,1320],vitoria:[523,659,784,1046]};
+ const SONS={dado:[220,330,260,390,300],carta:[520],compra:[300],moeda:[880,1320],vitoria:[523,659,784,1046]};
  function som(n){if(mudo)return;try{ctx=ctx||new AudioContext();SONS[n].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.15)})}catch(e){}}
  const MISSOES=[['v','Vencer 1 partida',1,100],['q','Completar 2 desafios',2,60],['e','Jogar 5 cartas especiais',5,60],['l','Bônus de login',1,40]];
  function dia(){const h=new Date().toDateString();let d=ler('missoes',{});if(d.dia!==h){d={dia:h,v:0,q:0,e:0,l:0,pagas:[]};grava('missoes',d)}return d}
@@ -498,12 +514,59 @@ const voz=(()=>{
   bLigar.onclick=()=>sala?sai():entra();bMic.onclick=()=>{const t=mic&&mic.getAudioTracks()[0];if(t){t.enabled=!t.enabled;pinta()}};hud.append(bLigar,bMic);pinta()}
  return{iniciar,sai};
 })();
+// Ludo: progresso -1 base, 0-50 pista, 51-55 reta final, 56 centro
+let tipo='uno';
+const CL=['r','g','y','b'],SEG=[0,8,13,21,26,34,39,47],gira=(c,k)=>{let[x,y]=c;while(k--)[x,y]=[14-y,x];return[x,y]};
+const PISTA=[0,1,2,3].flatMap(k=>[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0]].map(c=>gira(c,k)));
+const casa=(k,v)=>(k*13+v)%52;
+function comecarLudo(p){const j={g:'ludo',p,h:{},pos:{},cor:{},pile:['r0'],turn:Math.random()*p.length|0,dado:0,seis:0,r:0,spin:0,msg:'Partida iniciada!'};
+ p.forEach((x,i)=>{j.h[x.id]=[];j.pos[x.id]=[-1,-1,-1,-1];j.cor[x.id]=p.length===2?i*2:i});salva(j)}
+function destino(j,id,i,d){const v=j.pos[id][i],n=v<0?(d===6?0:-1):v+d;if(n<0||n>56)return -1;
+ // torre adversária (2 peões) bloqueia passar e parar
+ for(let q=v<0?0:v+1;q<=Math.min(n,50);q++){const c=casa(j.cor[id],q);if(j.p.some(o=>o.id!==id&&j.pos[o.id].filter(w=>w>=0&&w<51&&casa(j.cor[o.id],w)===c).length>1))return -1}return n}
+const opcoes=j=>{const id=j.p[j.turn].id;return[0,1,2,3].filter(i=>destino(j,id,i,j.dado)>=0)};
+const passa=j=>{j.turn=(j.turn+1)%j.p.length;j.seis=0;j.dado=0};
+let trava=0,vr,fimDado=0,vis={},relogioL=0;
+function rolar(){if(Date.now()<trava)return;trava=Date.now()+900;const j=JSON.parse(JSON.stringify(s)),n=j.p[j.turn].n;j.dado=1+(Math.random()*6|0);j.seis=j.dado===6?j.seis+1:0;j.msg=n+' tirou '+j.dado;j.r=(j.r||0)+1;j.ult=j.dado;j.ultimo=null;
+ if(j.seis===3||!opcoes(j).length){if(j.dado===6&&j.seis<3)j.dado=0;else passa(j)}salva(j)}
+function mover(i){const j=JSON.parse(JSON.stringify(s)),id=j.p[j.turn].id,n=destino(j,id,i,j.dado);if(n<0)return;j.pos[id][i]=n;j.ultimo=[j.cor[id],i];j.msg=j.p[j.turn].n+' moveu um peão';
+ const c=casa(j.cor[id],n);if(n<51&&!SEG.includes(c))j.p.forEach(o=>{if(o.id!==id)j.pos[o.id]=j.pos[o.id].map(w=>{if(w>=0&&w<51&&casa(j.cor[o.id],w)===c){j.msg=j.p[j.turn].n+' capturou um peão';return -1}return w})});
+ if(j.pos[id].every(w=>w===56))j.win=j.p[j.turn].n;else if(j.dado===6)j.dado=0;else passa(j);salva(j)}
+function tabuleiro(){let cv=$('ludo');if(!s||!s.g){if(cv)cv.remove();clearInterval(relogioL);relogioL=0;vr=undefined;fimDado=0;vis={};return}
+ if(!cv){cv=document.createElement('canvas');cv.id='ludo';cv.width=cv.height=450;$('cena').append(cv)}
+ if(vr!==undefined&&s.r!==vr){fimDado=Date.now()+800;socialLayer.som('dado');setTimeout(desenha,820)}vr=s.r;
+ if(!relogioL)relogioL=setInterval(pintaLudo,110);pintaLudo()}
+function pintaLudo(){const cv=$('ludo');if(!cv||!s||!s.g)return;const rolando=Date.now()<fimDado,v=s.p[s.turn],jogaveis=!rolando&&!s.win&&s.dado?opcoes(s):[];
+ const x=cv.getContext('2d'),q=(c,f)=>{x.fillStyle=f;x.fillRect(c[0]*30,c[1]*30,30,30);x.strokeRect(c[0]*30,c[1]*30,30,30)},
+  bola=(px,py,r,f,t)=>{x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=f;x.fill();x.stroke();if(t){x.fillStyle='#fff';x.fillText(t,px,py+1)}};
+ x.fillStyle='#fffaf2';x.fillRect(0,0,450,450);x.strokeStyle='#4a3b32';x.lineWidth=1.5;x.font='bold 16px sans-serif';x.textAlign='center';x.textBaseline='middle';
+ const BASE=[[0,0],[9,0],[9,9],[0,9]];BASE.forEach((b,k)=>{x.fillStyle=COR[CL[k]];x.fillRect(b[0]*30,b[1]*30,180,180)});
+ PISTA.forEach((c,i)=>{q(c,i%13?'#fff':COR[CL[i/13]]);if(SEG.includes(i)){x.fillStyle='#4a3b32';x.fillText('★',c[0]*30+15,c[1]*30+15)}});
+ CL.forEach((c,k)=>[1,2,3,4,5].forEach(v=>q(gira([v,7],k),COR[c])));q([7,7],'#ffd45c');
+ const usadas={},pulso=14+3*Math.sin(Date.now()/130);s.p.forEach(p=>s.pos[p.id].forEach((alvo,i)=>{const k=s.cor[p.id],key=k+'-'+i;let w=vis[key]??alvo;
+  if(!rolando)w=alvo<0||w>alvo?alvo:w<alvo?(w<0?0:w+1):w;vis[key]=w;let c;
+  if(w<0)c=[BASE[k][0]+1.5+(i%2)*2,BASE[k][1]+1.5+(i>>1)*2];else c=w<51?PISTA[casa(k,w)]:w<56?gira([w-50,7],k):gira([6,7],k);
+  const n=usadas[c]=(usadas[c]||0)+1,px=c[0]*30+15+(n-1)*5,py=c[1]*30+15-(n-1)*5,anel=(r,cor)=>{x.save();x.beginPath();x.arc(px,py,r,0,7);x.lineWidth=4;x.strokeStyle=cor;x.stroke();x.restore()};
+  if(p.id===v.id&&jogaveis.includes(i)){anel(pulso+2,'#4a3b32');anel(pulso,'#ffe600')}
+  else if(s.ultimo&&s.ultimo[0]===k&&s.ultimo[1]===i)anel(15,'#ff3fa4');
+  bola(px,py,11,COR[CL[k]],i+1)}));
+ if(rolando){const t=Date.now(),face=1+Math.floor(t/110)%6;x.save();x.translate(225,225);x.rotate(t/90);x.fillStyle='#fff';x.fillRect(-55,-55,110,110);x.strokeRect(-55,-55,110,110);
+  const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};P[face].forEach(n=>bola((n%3-1)*30,((n/3|0)-1)*30,10,'#4a3b32'));x.restore()}}
+function desenhaLudo(){const eu=s.p.find(p=>p.id===pid),v=s.p[s.turn],rolando=Date.now()<fimDado,minha=!rolando&&!s.win&&v.id===pid;
+ $('info').textContent=rolando?'Girando o dado…':s.win?'🏆 '+s.win+' venceu!':s.msg+'. Vez de '+(minha?'você':v.n)+(s.ult?' 🎲 '+s.ult:'');
+ if(minha){if(!s.dado)botao('acoes','🎲 Rolar',function(){this.disabled=true;rolar()});else opcoes(s).forEach(i=>botao('acoes','Peão '+(i+1),function(){this.disabled=true;mover(i)}))}
+ if(!eu||rolando)return;if(s.win)botao('acoes','Jogar de novo',()=>db.doc('mesa/voto/'+pid).set({i:s.ini}).catch(()=>{})).id='revanche';
+ else botao('acoes','Sair da partida',function(){if(this.dataset.ok)tira(pid);else{this.dataset.ok=1;this.textContent='Toque de novo para sair'}})}
+function seletor(){const l={'pt-BR':['Mudar a mesa para UNO','Mudar a mesa para Ludo'],en:['Switch table to UNO','Switch table to Ludo'],es:['Cambiar la mesa a UNO','Cambiar la mesa a Ludo']}[i18n.lang],ativo=s?(s.g||'uno'):tipo;
+ const outro=ativo==='uno'?'ludo':'uno',txt=s?{'pt-BR':'Termine a partida para trocar o jogo',en:'Finish the match to switch games',es:'Termina la partida para cambiar de juego'}[i18n.lang]:l[outro==='uno'?0:1];
+ const b=botao('acoes',(ativo==='uno'?'🃏':'🎲')+(s?' 🔒':''),()=>db.doc('mesa/tipo').set({t:outro}).catch(()=>$('info').textContent='Sem permissão para trocar o jogo.'));
+ b.className='modo';b.title=txt;b.setAttribute('aria-label',txt);b.disabled=!!s||!gente.some(p=>p.id===pid)}
 // regras
 function baralho(){const d=[];for(const c of'rgby'){d.push(c+0);for(const v of'123456789SR+')d.push(c+v,c+v)}for(let i=0;i<4;i++)d.push('wW','wT');return d.sort(()=>Math.random()-.5)}
 function compra(j,id,n){while(n--){if(!j.deck.length){const topo=j.pile.pop();j.deck=j.pile.sort(()=>Math.random()-.5);j.pile=[topo];if(!j.deck.length)j.deck=baralho()}j.h[id].push(j.deck.pop())}}
 let t0=Date.now(),auto=false;
 const salva=j=>(t0=Date.now(),j&&(j.ini=t0,auto&&(j.msg+=' (automático por inatividade)'),auto=false),db).doc('mesa/jogo').set({j:j?JSON.stringify(j):''}).catch(()=>$('info').textContent='Não consegui salvar. Você precisa de permissão para participar desta página.');
-function comecar(robo){const p=gente.slice(0,4).concat(robo?[{id:'bot',n:'Robô'}]:[]),j={p,h:{},deck:baralho(),pile:[],turn:0,dir:1,spin:0,msg:'Partida iniciada!'};p.forEach(x=>{j.h[x.id]=[];compra(j,x.id,7)});
+function comecar(robo,lista){const p=(lista||gente.slice(0,4)).concat(robo?[{id:'bot',n:'Robô'}]:[]);if(tipo==='ludo')return comecarLudo(p);const j={p,h:{},deck:baralho(),pile:[],turn:0,dir:1,spin:0,msg:'Partida iniciada!'};p.forEach(x=>{j.h[x.id]=[];compra(j,x.id,7)});
  let i=j.deck.findIndex(c=>c[1]>='0'&&c[1]<='9');const c=j.deck.splice(i,1)[0];j.pile=[c];j.color=c[0];salva(j)}
 const pode=c=>c[0]==='w'||c[0]===s.color||c[1]===s.pile.at(-1)[1];
 function joga(i,cor){const j=JSON.parse(JSON.stringify(s)),eu=j.p[j.turn],c=j.h[eu.id].splice(i,1)[0];if(eu.id===pid&&'S+RT'.includes(c[1]))socialLayer.conta('e');j.pile.push(c);j.color=cor||c[0];j.drew=0;
@@ -520,29 +583,45 @@ function comprar(forcado){if(forcado!==true&&!s.drew&&s.h[s.p[s.turn].id].some(p
 let marca=0;const relogio=document.createElement('div');relogio.id='relogio';relogio.style.cssText='position:absolute;bottom:6px;right:8px;z-index:1;background:var(--p);border-radius:8px;padding:2px 8px';$('cena').append(relogio);
 setInterval(()=>{relogio.style.display=s&&!s.win?'':'none';if(!s||s.win)return;if(s.ini!==marca){marca=s.ini;t0=Date.now()}
  const passou=(Date.now()-t0)/1000,v=s.p[s.turn];relogio.textContent='⏱ '+Math.max(0,Math.ceil(60-passou))+'s';
- // o próprio jogador age aos 60s; se ele caiu, outro jogador da mesa assume logo depois
- const fila=[v.id,...s.p.map(p=>p.id).filter(i=>i!==v.id&&i!=='bot')].filter(i=>i!=='bot'),k=fila.indexOf(pid);
- if(k<0||passou<60+k*3)return;const mao=s.h[v.id],i=mao.findIndex(pode),n=c=>mao.filter(x=>x[0]===c).length;auto=true;
- if(i<0)comprar(true);else joga(i,mao[i][0]==='w'?Object.keys(NOME).sort((a,b)=>n(b)-n(a))[0]:undefined)},1000);
+ // inatividade de 60s: mesma regra de quem sai; se ele caiu, outro da mesa aplica
+ if(robozinho(v.id))return;const fila=[v.id,...s.p.map(p=>p.id).filter(i=>i!==v.id&&!robozinho(i))],k=fila.indexOf(pid);
+ if(k>=0&&passou>=60+k*3){t0=Date.now();tira(v.id)}},1000);
 
 // tela
 function botao(pai,txt,fn){const b=document.createElement('button');b.textContent=txt;b.onclick=fn;$(pai).append(b);return b}
-function desenha(){desenha3D();faiscas();$('acoes').textContent='';$('mao').textContent='';$('cores').style.display='none';
+function desenha(){desenha3D();faiscas();$('acoes').textContent='';$('mao').textContent='';$('cores').style.display='none';tabuleiro();seletor();
  if(!s){const sentado=gente.some(p=>p.id===pid);$('info').textContent='Na mesa: '+(gente.map(p=>p.n).join(', ')||'ninguém ainda')+' (máximo 4)';
   if(!sentado&&gente.length<4){const n=document.createElement('input');n.placeholder='Seu nome';n.maxLength=12;n.value=nome();$('acoes').append(n);botao('acoes','Sentar à mesa',()=>db.doc('jogadores/'+pid).set({n:salvaNome(n.value)||'Jogador',t:Date.now()}).catch(()=>$('info').textContent='Sem permissão para sentar. Peça ao dono para liberar sua participação.'))}
   if(sentado&&gente.length>1)botao('acoes','Começar partida',()=>comecar());
   if(sentado&&gente.length===1)botao('acoes','Jogar contra o robô',()=>comecar(true));
   if(sentado)botaoSair();else if(gente.length>=4)$('info').textContent='👁 Mesa cheia: você está assistindo';return}
- clearTimeout(tRobo);if(!s.win&&s.p[s.turn].id==='bot'&&s.p[0].id===pid)tRobo=setTimeout(robo,s.spin?4500:1500);
+ clearTimeout(tRobo);if(!s.win&&robozinho(s.p[s.turn].id)&&s.p.find(p=>!robozinho(p.id))?.id===pid)tRobo=setTimeout(robo,s.spin?4500:1500);
+ if(s.g)return desenhaLudo();
  const minha=!s.win&&s.p[s.turn].id===pid;
  $('info').textContent=s.win?'🏆 '+s.win+' venceu!':s.msg+'. Cor: '+NOME[s.color]+'. Vez de '+(minha?'você':s.p[s.turn].n)+', depois '+s.p[prox(1)].n+'.';
- (s.h[pid]||[]).forEach((c,i)=>{const b=botao('mao',face(c),()=>{if(c[0]!=='w')return joga(i);const t=$('cores');t.textContent='Escolha a cor';t.style.display='grid';for(const k in NOME)botao('cores',NOME[k],()=>joga(i,k)).style.cssText='background:'+COR[k]+';color:#fff';botao('cores','Cancelar',()=>t.style.display='none')});b.className='c';b.style.background=COR[c[0]];b.disabled=!minha||!pode(c);b.setAttribute('aria-label',(NOME[c[0]]||'Coringa')+' '+face(c))});
+ (s.h[pid]||[]).forEach((c,i)=>{const b=botao('mao',face(c),()=>{if(c[0]!=='w')return joga(i);const t=$('cores');t.textContent='Escolha a cor';t.style.display='grid';for(const k in NOME)botao('cores',NOME[k],()=>joga(i,k)).style.cssText='background:'+COR[k]+';color:#fff';botao('cores','Cancelar',()=>t.style.display='none')});b.className='c'+('69'.includes(c[1])?' u':'');b.style.background=COR[c[0]];b.disabled=!minha||!pode(c);b.setAttribute('aria-label',(NOME[c[0]]||'Coringa')+' '+face(c))});
  if(minha)botao('acoes',s.drew?'Passar a vez':'Comprar carta',comprar);
  if(s.p.some(p=>p.id===pid))botaoSair();
- if(!s.p.some(p=>p.id===pid))$('info').textContent='👁 Assistindo a partida';else botao('acoes',s.win?'Jogar de novo':'Encerrar partida',function(){if(s.win)salva(null);else if(this.dataset.ok){voz.sai();db.doc('jogadores/'+pid).delete().catch(()=>{});salva(null);explorationLayer.mostrar(true)}else{this.dataset.ok=1;this.textContent='Toque de novo para encerrar'}})}
-let tRobo;
-function robo(){if(!s||s.win||s.p[s.turn].id!=='bot')return;const i=s.h.bot.findIndex(pode);
- if(i<0)return comprar();const cor=s.h.bot.map(c=>c[0]).find(c=>c!=='w')||'r';joga(i,s.h.bot[i][0]==='w'?cor:undefined)}
+ if(!s.p.some(p=>p.id===pid))$('info').textContent=(s.win?'🏆 '+s.win+' venceu! ':'')+'👁 Assistindo a partida: '+s.p.map((p,i)=>p.n+' '+s.h[p.id].length+'🃏'+(!s.win&&i===s.turn?' ⏱':'')).join(', ');
+ else if(s.win)botao('acoes','Jogar de novo',()=>db.doc('mesa/voto/'+pid).set({i:s.ini}).catch(()=>{})).id='revanche';
+ else botao('acoes','Sair da partida',function(){if(this.dataset.ok)tira(pid);else{this.dataset.ok=1;this.textContent='Toque de novo para sair'}})}
+let tRobo,votos={},carregou=false,fimEm=0,fimDe=0,fantasma={};
+setInterval(()=>{if(!s||!carregou){fimDe=0;fantasma={};return}const agora=Date.now(),aqui=id=>gente.some(p=>p.id===id),humanos=s.p.filter(p=>!robozinho(p.id)),presentes=humanos.filter(p=>aqui(p.id));
+ if(!s.win){ // assentos fantasma: ausente por 10s seguidos
+  if(!presentes.length)fantasma.mesa??=agora;else delete fantasma.mesa;
+  if(agora-fantasma.mesa>10000)return salva(null);
+  for(const p of humanos){if(aqui(p.id)){delete fantasma[p.id];continue}fantasma[p.id]??=agora;if(agora-fantasma[p.id]>10000&&presentes[0]?.id===pid){delete fantasma[p.id];return tira(p.id)}}return}
+ if(fimDe!==s.ini){fimDe=s.ini;fimEm=agora+10000}
+ const sim=presentes.filter(p=>votos[p.id]===s.ini),resta=Math.ceil((fimEm-agora)/1000),b=$('revanche');
+ if(b){const txt='Jogar de novo ('+sim.length+') '+Math.max(0,resta)+'s';if(b.textContent!==txt)b.textContent=txt}
+ const todosSim=sim.length>1&&sim.length===humanos.length;if(resta>0&&!todosSim)return;
+ const k=presentes.findIndex(p=>p.id===pid),espera=k<0?5:k*2;if(-resta<espera&&!todosSim||todosSim&&k!==0)return;
+ fimEm=agora+10000;
+ humanos.filter(p=>!sim.includes(p)).forEach(p=>{if(p.id===pid){voz.sai();explorationLayer.mostrar(true)}db.doc('jogadores/'+p.id).delete().catch(()=>{})});
+ if(sim.length>1)comecar(false,gente.filter(p=>sim.some(x=>x.id===p.id)));else salva(null)},1000);
+function robo(){if(!s||s.win||!robozinho(s.p[s.turn].id))return;if(s.g){if(Date.now()<fimDado)return;if(!s.dado)return rolar();const id=s.p[s.turn].id,o=opcoes(s).sort((a,b)=>s.pos[id][b]-s.pos[id][a]);return mover(o[0])}
+ const m=s.h[s.p[s.turn].id],i=m.findIndex(pode);
+ if(i<0)return comprar();const cor=m.map(c=>c[0]).find(c=>c!=='w')||'r';joga(i,m[i][0]==='w'?cor:undefined)}
 function roleta(r){const t=$('giro'),a=$('seta');t.style.display='grid';$('res').textContent='Girando…';
  a.animate([{transform:'rotate(0deg)'},{transform:'rotate('+(1440+45+90*[0,2,4,8].indexOf(r.v))+'deg)'}],{duration:2500,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
  setTimeout(()=>$('res').textContent=r.n+' compra '+r.v,2500);setTimeout(()=>t.style.display='none',4200)}
@@ -581,9 +660,11 @@ const banco={doc:p=>({set:o=>pedir(p,'PUT',o),delete:()=>pedir(p,'DELETE'),onSna
  setInterval(()=>{const eu=todos.find(p=>p.id===pid);if(eu)db.doc('jogadores/'+pid).set({n:eu.n,t:eu.t,v:Date.now()}).catch(()=>{});atualiza();limpaChat()},20000);
  i18n.ligar();alterna(false);explorationLayer.iniciar();cosmeticsLayer.iniciar()})();
 function entrar(n){if(n===atual)return;if(todos.some(p=>p.id===pid))sair();desliga.forEach(f=>f());atual=n;
- const pre=n?'m'+n+'/':'geral/';db={doc:p=>banco.doc(pre+p),collection:p=>banco.collection(pre+p)};s=null;giro=null;todos=[];gente=[];visto='';desenha();
+ const pre=n?'m'+n+'/':'geral/';db={doc:p=>banco.doc(pre+p),collection:p=>banco.collection(pre+p)};s=null;giro=null;tipo='uno';votos={};carregou=false;todos=[];gente=[];visto='';desenha();
  const erro=()=>$('info').textContent='Sem conexão com o banco.';
- desliga=[db.collection('jogadores').onSnapshot(q=>{todos=q.docs.map(d=>({id:d.id,...d.data()}));atualiza()},erro),
+ desliga=[db.collection('jogadores').onSnapshot(q=>{todos=q.docs.map(d=>({id:d.id,...d.data()}));carregou=true;atualiza()},erro),
+  db.doc('mesa/tipo').onSnapshot(d=>{tipo=d.exists&&d.data().t==='ludo'?'ludo':'uno';desenha()},()=>{}),
+  db.collection('mesa/voto').onSnapshot(q=>{votos={};q.docs.forEach(d=>votos[d.id]=d.data().i)},()=>{}),
   db.doc('mesa/jogo').onSnapshot(d=>{const j=d.exists&&d.data().j;s=j?JSON.parse(j):null;if(s){if(giro!==null&&s.spin>giro)roleta(s.roleta);giro=s.spin}else giro=0;desenha();explorationLayer.partida();cosmeticsLayer.premio()},erro)]}
 let cpre=null,fimChat=()=>{};
 function canal(n){const c=n?'m'+n+'/':'geral/';if(c===cpre)return;fimChat();cpre=c;falas=[];mostraChat();
