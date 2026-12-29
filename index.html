@@ -411,9 +411,10 @@ const cosmeticsLayer=(()=>{
  function peca(g,geo,c,x,y,z,a,b,d){return add(g,geo,c,x,y,z,a,b,d)}
  const SKIN={0:'aventureiro',6:'vampiro',7:'cabelo1',8:'cabelo2',9:'anime',10:'uniforme'},cache={};
  // modelos em models/; se o arquivo faltar, fica o boneco de blocos
- function troca(g,n){if(!T.GLTFLoader)return;const blocos=g.children.slice();cache[n]=cache[n]||new Promise((ok,no)=>new T.GLTFLoader().load(n+'.glb',a=>{a.scene.traverse(o=>{if(o.isMesh&&o.material.map){o.material.map.encoding=T.LinearEncoding;o.material.needsUpdate=true}});ok(a.scene)},undefined,no));
+ function troca(g,n){if(!T.GLTFLoader)return;const blocos=g.children.slice();const fontes=['','https://raw.githubusercontent.com/anonimouai/Uno-3D/main/','https://anonimouai.github.io/Uno-3D/'],baixa=(k,ok,no)=>new T.GLTFLoader().load(fontes[k]+n+'.glb',ok,undefined,e=>k+1<fontes.length?baixa(k+1,ok,no):no(e));
+  cache[n]=cache[n]||new Promise((ok,no)=>baixa(0,a=>{a.scene.traverse(o=>{if(o.isMesh&&o.material.map){o.material.map.encoding=T.LinearEncoding;o.material.needsUpdate=true}});ok(a.scene)},no));
   cache[n].then(m=>{const c=m.clone(true),antes=new T.Vector3(),agora=new T.Vector3();let ate=0;blocos.forEach(o=>g.remove(o));g.add(c);
-   c.traverse(o=>{if(o.isMesh)o.onBeforeRender=()=>{g.getWorldPosition(agora);const t=performance.now();if(agora.distanceTo(antes)>.005)ate=t+120;antes.copy(agora);c.position.y=t<ate?Math.abs(Math.sin(t/110))*.14:0;c.rotation.z=t<ate?Math.sin(t/110)*.05:0}})}).catch(e=>{delete cache[n];console.warn(n,e)})}
+   c.traverse(o=>{if(o.isMesh)o.onBeforeRender=()=>{g.getWorldPosition(agora);const t=performance.now();if(agora.distanceTo(antes)>.005)ate=t+120;antes.copy(agora);c.position.y=t<ate?Math.abs(Math.sin(t/110))*.14:0;c.rotation.z=t<ate?Math.sin(t/110)*.05:0}})}).catch(e=>{setTimeout(()=>delete cache[n],15000);console.warn(n,e);$('info').textContent='Não foi possível carregar a skin: '+n+'.glb'})}
  function criar(id,i,andando,sentado,prova){const v=prova||(explorationLayer.classico?null:looks[id]),base=LOOK[i];
   const skin=explorationLayer.classico&&!prova?null:SKIN[v?v.outfitId||0:0];
   if(!v){const g=boneco(base,andando);if(skin)troca(g,skin);return g}
