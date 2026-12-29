@@ -411,7 +411,7 @@ const cosmeticsLayer=(()=>{
  function peca(g,geo,c,x,y,z,a,b,d){return add(g,geo,c,x,y,z,a,b,d)}
  const SKIN={0:'aventureiro',6:'vampiro',7:'cabelo1',8:'cabelo2',9:'anime',10:'uniforme'},cache={};
  // modelos em models/; se o arquivo faltar, fica o boneco de blocos
- function troca(g,n){if(!T.GLTFLoader)return;const blocos=g.children.slice();cache[n]=cache[n]||new Promise((ok,no)=>new T.GLTFLoader().load('models/'+n+'.glb',a=>{a.scene.traverse(o=>{if(o.isMesh&&o.material.map){o.material.map.encoding=T.LinearEncoding;o.material.needsUpdate=true}});ok(a.scene)},undefined,no));
+ function troca(g,n){if(!T.GLTFLoader)return;const blocos=g.children.slice();cache[n]=cache[n]||new Promise((ok,no)=>new T.GLTFLoader().load(n+'.glb',a=>{a.scene.traverse(o=>{if(o.isMesh&&o.material.map){o.material.map.encoding=T.LinearEncoding;o.material.needsUpdate=true}});ok(a.scene)},undefined,no));
   cache[n].then(m=>{const c=m.clone(true),antes=new T.Vector3(),agora=new T.Vector3();let ate=0;blocos.forEach(o=>g.remove(o));g.add(c);
    c.traverse(o=>{if(o.isMesh)o.onBeforeRender=()=>{g.getWorldPosition(agora);const t=performance.now();if(agora.distanceTo(antes)>.005)ate=t+120;antes.copy(agora);c.position.y=t<ate?Math.abs(Math.sin(t/110))*.14:0;c.rotation.z=t<ate?Math.sin(t/110)*.05:0}})}).catch(e=>{delete cache[n];console.warn(n,e)})}
  function criar(id,i,andando,sentado,prova){const v=prova||(explorationLayer.classico?null:looks[id]),base=LOOK[i];
