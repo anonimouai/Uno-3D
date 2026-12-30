@@ -34,7 +34,7 @@ body.mapa{grid-template:"cena" minmax(0,1fr)/minmax(0,1fr)}
 #acoes{align-content:flex-start;align-items:flex-start}#mao{min-height:92px}
 #cena>div:has(>button){top:48px!important}#cena>button{top:8px}
 #aviso{top:auto!important;bottom:8px;max-width:45%;overflow:hidden;text-overflow:ellipsis;font-size:11px!important}
-#bolha{top:8px!important;bottom:auto!important;right:190px}body.mapa #bolha{right:10px}
+#bolha{top:2px!important;bottom:auto!important;right:190px}body.mapa #bolha{right:10px}
 .painel{position:fixed;z-index:6;inset:6px;box-sizing:border-box;display:grid;grid-template:"t x" auto "p c" minmax(0,1fr)/160px minmax(0,1fr);gap:8px;padding:10px;background:var(--p);border:3px solid var(--a);border-radius:16px}
 .palco{grid-area:p;background:#bfe6ff;border-radius:12px;overflow:hidden;display:grid;place-items:center}
 .corpo{grid-area:c;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}.corpo>*{flex:none}
@@ -48,15 +48,15 @@ body,body.mapa{display:block;position:relative;overflow:hidden}
 #acoes{position:absolute;z-index:1;right:8px;top:92px;width:128px;flex-direction:column;align-items:stretch;padding:0}#acoes button,#acoes input{font-size:12px;padding:7px 8px;width:100%;box-sizing:border-box}
 #mao{position:absolute;z-index:1;left:0;right:0;bottom:0;min-height:0;gap:8px;padding:12px 14px 8px;justify-content:safe center;scroll-snap-type:x proximity}#mao:empty{display:none}
 .c{width:66px;height:96px;font-size:38px;scroll-snap-align:center}
-#bolha{top:8px!important;right:10px!important;bottom:auto!important}#relogio{top:56px!important;bottom:auto!important;font-size:13px}body.mapa #info,body.mapa #acoes,body.mapa #mao{display:none}
+#bolha{top:2px!important;right:10px!important;bottom:auto!important}#relogio{top:56px!important;bottom:auto!important;font-size:13px}body.mapa #info,body.mapa #acoes,body.mapa #mao{display:none}
 .faisca{position:fixed;left:50%;top:42%;z-index:2;pointer-events:none;font-size:26px;font-weight:600;transition:transform .8s ease-out,opacity .8s}
 #cena>div:has(>button[aria-label]){top:48px!important}
-#cena>#bMapa{top:8px!important}
+#cena>#bMapa{top:2px!important}
 #mao .c{text-shadow:0 0 3px #000,0 2px 3px #000}#mao .c.u{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:4px}
 #mao .c:disabled{opacity:.5;filter:grayscale(.7)}#mao .c:enabled{outline:3px solid #ffe600;transform:translateY(-6px)}
 #acoes .modo{font-size:22px;outline:3px solid #ffe600}#acoes .modo:disabled{opacity:.6}
 #ludo{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);height:74%;max-width:62%;aspect-ratio:1;object-fit:contain;border-radius:10px}body.mapa #ludo{display:none}
-#bemo{position:fixed;z-index:4;top:8px;right:68px;background:none!important;border:0;box-shadow:none!important;padding:4px;font-size:28px;line-height:1}
+
 #toast{position:fixed;z-index:9;left:50%;top:56px;transform:translateX(-50%);max-width:80%;padding:8px 14px;border-radius:12px;background:#2b2230;color:#fff;font-size:14px;text-align:center}#toast[hidden]{display:none}
 .painel{bottom:calc(44px + env(safe-area-inset-bottom,0px))!important;top:calc(6px + env(safe-area-inset-top,0px))!important}.corpo{min-height:0;padding-bottom:20px}
 #aviso{bottom:calc(40px + env(safe-area-inset-bottom,0px))!important}#cena>#bSentar{bottom:calc(48px + env(safe-area-inset-bottom,0px))!important}
@@ -67,7 +67,7 @@ body{height:100dvh}
 body.ludo #legenda{top:136px;bottom:auto;left:6px;right:6px;max-width:none;flex-direction:row;flex-wrap:wrap;justify-content:center}
 body.ludo #acoes{top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:6px;right:6px!important;width:auto!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center}body.ludo #acoes button{width:auto!important}}
 #corrida{position:fixed;z-index:6;left:50%;bottom:44px;transform:translateX(-50%);padding:6px 14px;border-radius:12px;background:#2b2230;color:#fff;font-weight:700;pointer-events:none}#corrida[hidden]{display:none}
-#bmapa{position:fixed;z-index:4;top:8px;right:124px;font-size:24px;padding:4px 8px}#minimapa{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);height:88vh;max-width:94vw;object-fit:contain;border-radius:12px}#bmapa[hidden],#minimapa[hidden]{display:none}
+#bmapa{position:fixed;z-index:5;top:8px;right:max(8px,env(safe-area-inset-right));font-size:22px;padding:2px;background:transparent!important;border:0!important}#minimapa{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);height:88vh;max-width:94vw;object-fit:contain;border-radius:12px}#bmapa[hidden],#minimapa[hidden]{display:none}
 
 #bicho{position:fixed;z-index:5;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(108px + env(safe-area-inset-bottom,0px));font-size:16px;padding:10px 12px;max-width:min(46vw,200px);white-space:normal;line-height:1.2;text-align:center}#bicho[hidden]{display:none}#bmModo{position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(168px + env(safe-area-inset-bottom,0px));padding:8px 12px;border-radius:18px;max-width:min(46vw,200px);white-space:normal;line-height:1.2;text-align:center;font:inherit}
 
@@ -136,7 +136,29 @@ body.mapa #ludoBox{display:none}body.mapa.naMesa #ludoBox{display:flex;z-index:3
 #mao{z-index:7!important;overflow-y:visible}body.mapa.naMesa #acoes{z-index:7}
 body:not(.ludo) #ludoBox{display:none!important}
 body.mapa.naMesa #ctxDir{display:none}
-</style>
+
+/* UI positions - tight row: 📝🏗️🪶😃🗺️ */
+#bmapa{position:fixed;top:8px;right:max(8px,env(safe-area-inset-right));z-index:5;background:transparent!important;border:0!important;font-size:22px;padding:2px}
+#bemo{position:fixed;top:8px;right:max(34px,calc(env(safe-area-inset-right)+26px));z-index:5;background:transparent!important;border:0!important;font-size:22px;padding:2px}
+#btnVender{position:fixed;top:8px;right:max(60px,calc(env(safe-area-inset-right)+52px));z-index:5;background:transparent!important;border:0!important;font-size:22px;padding:2px}
+#btnConst{position:fixed;top:8px;right:max(86px,calc(env(safe-area-inset-right)+78px));z-index:5;background:transparent!important;border:0!important;font-size:22px;padding:2px}
+#btnMis{position:fixed;top:8px;right:max(112px,calc(env(safe-area-inset-right)+104px));z-index:5;background:transparent!important;border:0!important;font-size:20px;padding:2px}
+body.mapa.naMesa #bmapa,body.mapa.naMesa #bemo,body.mapa.naMesa #btnConst,body.mapa.naMesa #btnMis,body.mapa.naMesa #btnVender{display:none!important}
+#btnCoords{background:transparent!important;border:0!important}
+#painel{display:none}
+body.mapa.naMesa #btnMachado{display:none!important}body.mapa #hotDiv,body.mapa .cinto{display:none!important}.col:has(img[src*='axe']),button:has(img[src*='axe']){display:none!important}#btnCoords,#coordsOverlay{background:transparent!important;border:0!important;box-shadow:none!important}
+/* FORCE positions - 📝🏗️🪶😃🗺️ */
+#btnMis{position:fixed!important;top:2px!important;right:140px!important;z-index:10!important;background:transparent!important;border:0!important;font-size:22px!important;padding:4px!important}
+#btnConst{position:fixed!important;top:2px!important;right:108px!important;z-index:10!important;background:transparent!important;border:0!important;font-size:22px!important;padding:4px!important}
+#btnVender{position:fixed!important;top:2px!important;right:76px!important;z-index:10!important;background:transparent!important;border:0!important;font-size:22px!important;padding:4px!important}
+#bemo{position:fixed!important;top:2px!important;right:44px!important;z-index:10!important;background:transparent!important;border:0!important;font-size:22px!important;padding:4px!important}
+#bmapa{position:fixed!important;top:2px!important;right:12px!important;z-index:10!important;background:transparent!important;border:0!important;font-size:22px!important;padding:4px!important}
+
+/* Top-right HUD container - next to chat */
+#top-right-hud{position:fixed;top:calc(env(safe-area-inset-top,0px)+8px);right:calc(env(safe-area-inset-right,0px)+52px);display:flex;flex-direction:row;align-items:center;gap:4px;z-index:10000;white-space:nowrap;pointer-events:auto}
+#top-right-hud button{width:32px;height:32px;border-radius:999px;border:0;background:transparent;font-size:20px;padding:0;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+body.mapa.naMesa #top-right-hud{display:none!important}
+#btnMis,#btnConst,#btnVender,#bemo,body.mapa #hud button,body.mapa .hud button{display:none!important}body.mapa div[style*='left:8px'] button{display:none!important}body.mapa>div:first-of-type button{display:none!important}#bmapa{display:none!important;visibility:hidden!important}#coordsOverlay{display:none!important}</style>
 <script>
 /**
  * @license
@@ -3790,7 +3812,7 @@ function controles(){const area=document.getElementById('cena');let id=null,x=0,
  area.addEventListener('pointerdown',e=>{if(id===null&&e.target.tagName==='CANVAS'&&e.clientX>innerWidth/2&&document.body.classList.contains('mapa')){id=e.pointerId;x=e.clientX;y=e.clientY;e.target.style.touchAction='none'}});
  addEventListener('pointermove',e=>{if(e.pointerId!==id)return;est.yaw-=(e.clientX-x)*.006;est.pitch=lim(est.pitch-(e.clientY-y)*.004,-35*rad,55*rad);x=e.clientX;y=e.clientY});
  const fim=e=>{if(e.pointerId===id)id=null};addEventListener('pointerup',fim);addEventListener('pointercancel',fim);
- const css=document.createElement('style');css.textContent='#cena canvas{touch-action:none}#bMapa{top:4px!important}#cena>button[style*="left: 8px"]{font-size:12px;padding:4px 8px;min-height:30px;margin-top:-4px}';document.head.append(css)}
+ const css=document.createElement('style');css.textContent='#cena canvas{touch-action:none}#bMapa{top:2px!important}#cena>button[style*="left: 8px"]{font-size:12px;padding:4px 8px;min-height:30px;margin-top:-4px}';document.head.append(css)}
 
 function dir(dx,dy){const c=Math.cos(est.yaw),s=Math.sin(est.yaw);return[dx*c+dy*s,-dx*s+dy*c]}
 
@@ -3886,7 +3908,7 @@ function botaoSair(){botao('acoes','Levantar / Sair da mesa',function(){
   // cooldown de reentrada
   window.tableReenterCooldownUntil=performance.now()+2500;
   // posiciona 2.2m fora do centro
-  if(n&&typeof MESAS!=='undefined'&&MESAS[n-1]){const m=MESAS[n-1];if(typeof eu!=='undefined'){eu.x=m[0]+2.2;eu.z=m[1];eu.y=0;eu.alt=0;eu.vx=eu.vz=0}}
+  if(n&&typeof MESAS!=='undefined'&&MESAS[n-1]){const m=MESAS[n-1];if(typeof eu!=='undefined'){eu.x=m[0]+2.6;eu.z=m[1];eu.y=0;eu.alt=0;eu.vx=eu.vz=0}}
 })}
 
 // ===== i18n: a chave é o texto em português; o chat nunca é traduzido =====
@@ -4262,6 +4284,8 @@ function fauna(pai,jogador){const cubo=new T.BoxGeometry(1,1,1),mats={},mat=c=>m
     if(a.dono){a.modo=a.modo||'livre';a.casa=a.casa||[q.x,q.z];a.raio=a.raio||(6+Math.random()*6);a.posto=true;
      if(emMesa&&a.modo==='seguir'){a.modo='livre';a.casa=[q.x,q.z]}}
     else if(!a.posto||d>70){for(let i=0;i<8;i++){const ang=Math.random()*7,r=a.posto?35+Math.random()*20:8+Math.random()*25,x=p.x+Math.cos(ang)*r,z=p.z+Math.sin(ang)*r;if(livreBicho(x,z)){q.set(x,0,z);a.posto=true;break}}d=Math.hypot(p.x-q.x,p.z-q.z)}
+    // medo: animais selvagens fogem se jogador estiver muito perto (exceto se segurando comida)
+    if(!a.dono&&d<6&&!window.segurandoComida){const fuga=6/(d||.1);q.x+=((q.x-p.x)||.1)*fuga*.02;q.z+=((q.z-p.z)||.1)*fuga*.02;a.dir=Math.atan2(q.x-p.x,q.z-p.z);anda=1}
     let v=TIPOS[a.t][5];
     if(a.dono){
      if(a.modo==='seguir'){const i=seguidor++,lado=(i%2?1:-1)*(3.9+.15*(i>>1)),atras=1.3+(i>>1)*1.1;
@@ -4280,7 +4304,17 @@ function fauna(pai,jogador){const cubo=new T.BoxGeometry(1,1,1),mats={},mat=c=>m
   aves.forEach((g,i)=>{const w=t/(2600+i*170)+i*2,r=9+i*2.2;g.position.set(p.x+Math.cos(w)*r,6+i%4+Math.sin(t/700+i),p.z+Math.sin(w)*r);g.rotation.y=-w;g.asas.forEach((o,k)=>o.rotation.z=(k?1:-1)*Math.sin(t/90+i)*.6)});
   peixes.forEach((g,i)=>{const c=(t/2800+g.fase)%1,path=Math.sin(c*Math.PI*2)*1.8,fwd=c*6-3;g.visible=true;
    g.position.set(g.x+path*.15,-.12+Math.sin(t/400+i)*.04,g.z+fwd*.35);g.rotation.y=Math.atan2(path*.02,1)+Math.sin(t/300+i)*.2;g.rotation.x=Math.sin(t/500+i)*.15;g.rotation.z=0});
-  const txt=montaria?'⬇️ Descer':!alvo?'':alvo.t==='urso'?'🐻 Oferecer mel':alvo.dono?'🐴 Montar':alvo.t==='cavalo'?'🍎 Domesticar ('+(3-alvo.fome)+'/3)':alvo.t==='gato'?'🐱 Fazer carinho':'🐶 Fazer carinho';
+  // Check mesa proximity
+let pertoMesa = false;
+if (typeof mesas !== 'undefined' && typeof jogador === 'function') {
+  const p = jogador();
+  if (p) {
+    for (const m of mesas) {
+      if (Math.hypot(p.x - m[0], p.z - m[1]) < 5) { pertoMesa = true; break; }
+    }
+  }
+}
+const txt=montaria?'⬇️ Descer':pertoMesa?'🪑 Sentar na Mesa':!alvo?'':alvo.t==='urso'?'🐻 Oferecer mel':alvo.dono?'🐴 Montar':alvo.t==='cavalo'?'🍎 Domesticar ('+(3-alvo.fome)+'/3)':alvo.t==='gato'?'🐱 Fazer carinho':'🐶 Fazer carinho';
   if(!window.bm){window.bm=document.createElement('button');bm.id='bmModo';bm.style.cssText='padding:8px 12px;border-radius:18px;max-width:170px;white-space:normal;line-height:1.2;text-align:center;font:inherit;background:#fffaf2;color:#4a3b32;border:0;font-weight:bold';document.getElementById('ctxDir').append(bm)}
   const a2=montaria?null:alvo;bm.hidden=!a2||(!a2.dono&&a2.t!=='urso');if(!bm.hidden){const N={livre:'Livre na área',ficar:'Ficar aqui',seguir:'Seguir'};bm.textContent=a2.dono?'🐾 '+N[a2.modo||'livre']:'🏹 Caçar';
    bm.onclick=()=>{const q=a2.g.position;if(a2.dono){a2.modo={livre:'ficar',ficar:'seguir',seguir:'livre'}[a2.modo||'livre'];a2.casa=[q.x,q.z];a2.raio=6+Math.random()*6;a2.parado=false}else{E1.dar('carne',1);E1.dar('couro',1);const[x,z]=E1.dir(0,35);q.set(p.x+x,0,p.z+z)}}}
@@ -4318,6 +4352,12 @@ if(T){scene=new T.Scene();cam=new T.PerspectiveCamera(48,1,.1,100);ren=new T.Web
   if(p.clientWidth!==p._w||h!==p._h){p._w=w;p._h=h;ren.setSize(w,h,false);cam.aspect=w/h;cam._k=Math.max(1,1.15/cam.aspect);cam.updateProjectionMatrix()}
   marcas.forEach(m=>m.position.y=4.3+Math.sin(t/200)*.2);const naMesa=document.body.classList.contains('naMesa');
   const noMapa=document.body.classList.contains('mapa');
+  if(noMapa&&!naMesa&&typeof MESAS!=='undefined'&&typeof eu!=='undefined'){
+    let pertoMesa=null,minD=5;
+    MESAS.forEach((m,i)=>{const d=Math.hypot(eu.x-m[0],eu.z-m[1]);if(d<minD){minD=d;pertoMesa=i+1}});
+    if(pertoMesa){alvo={mesa:pertoMesa};acao.style.display='block';acao.textContent='Sentar na Mesa '+((pertoMesa-1)%3+1)}
+    else if(alvo&&alvo.mesa){alvo=null;acao.style.display='none'}
+  }
   // NEVER switch to the old green lobby when in the main world or sitting at a village table
   if(noMapa||(explorationLayer&&explorationLayer.ativo)){
     if(explorationLayer&&explorationLayer.render) explorationLayer.render(t);
@@ -4407,7 +4447,7 @@ const explorationLayer=(()=>{
   gente=[{id:pid,n:nomeP,t:Date.now(),em:Date.now()}];todos=gente.slice();visto='';quadril=0;
   entrar(n);
   document.body.classList.add('naMesa');document.body.classList.add('mapa');
-  eu.x=m[0]+1.85;eu.z=m[1];eu.vx=eu.vz=0;eu.dx=eu.dy=0;
+  eu.x=m[0]+2.6;eu.z=m[1];eu.vx=eu.vz=0;eu.dx=eu.dy=0;
   if(typeof foco2!=='undefined'){foco2.x=m[0];foco2.z=m[1];foco2.a=.95}
   if(typeof base!=='undefined'&&base)base.style.display='none';acao.style.display='none';
   try{db.doc('jogadores/'+pid).set({n:(typeof salvaNome==='function'?salvaNome(nomeP):nomeP)||'Jogador',t:Date.now()})}catch(e){}
@@ -4443,25 +4483,32 @@ const explorationLayer=(()=>{
   cam2.aspect=$('cena').clientWidth/$('cena').clientHeight;cam2.updateProjectionMatrix();
   if(naM&&atual&&MESAS[atual-1]){
     const tm=MESAS[atual-1];
-    cam2.position.lerp(new T.Vector3(tm[0]+4.2, 4.0, tm[1]+3.5), 0.08);
+    cam2.position.lerp(new T.Vector3(tm[0]+5.0, 4.4, tm[1]+4.2), 0.08);
     cam2.lookAt(tm[0], 1.0, tm[1]);
     if(!window._unoRig){
       window._unoRig=new T.Group();
       mapa.add(window._unoRig);
-      const cardGeo=new T.BoxGeometry(0.4,0.02,0.55);
-      const drawMat=new T.MeshStandardMaterial({color:0x222222});
-      const discardMat=new T.MeshStandardMaterial({color:0xe74c3c});
-      const drawPile=new T.Mesh(cardGeo,drawMat);
-      drawPile.position.set(tm[0]-0.4,1.4,tm[1]);
-      window._unoRig.add(drawPile);
-      const discard=new T.Mesh(cardGeo,discardMat);
-      discard.position.set(tm[0]+0.4,1.42,tm[1]);
-      window._unoRig.add(discard);
-      const botGeo=new T.BoxGeometry(0.4,0.6,0.3);
-      const botMat=new T.MeshStandardMaterial({color:0x4a3b32});
+      const cardGeo=new T.BoxGeometry(0.38,0.015,0.52);
+      function makeCard(imgPath,x,z){
+        const loader=new T.TextureLoader();
+        loader.load(imgPath,tex=>{
+          const mat=new T.MeshStandardMaterial({map:tex});
+          const m=new T.Mesh(cardGeo,mat);
+          m.position.set(x,1.38,z);
+          window._unoRig.add(m);
+        });
+      }
+      makeCard('cards/color_green_5.png',tm[0]-0.35,tm[1]);
+      makeCard('cards/color_purple_2.png',tm[0]+0.35,tm[1]);
+      const botGeo=new T.BoxGeometry(0.35,0.55,0.28);
+      const botMat=new T.MeshStandardMaterial({color:0x5a4a3a});
       const bot=new T.Mesh(botGeo,botMat);
-      bot.position.set(tm[0],0.9,tm[1]-1.6);
+      bot.position.set(tm[0],0.75,tm[1]-2.1);
+      bot.rotation.y=Math.PI;
       window._unoRig.add(bot);
+      const head=new T.Mesh(new T.SphereGeometry(0.16,8,8),new T.MeshStandardMaterial({color:0xc4a882}));
+      head.position.set(tm[0],1.15,tm[1]-2.1);
+      window._unoRig.add(head);
     }
   }else if(window._unoRig){
     mapa.remove(window._unoRig);
@@ -4484,7 +4531,7 @@ const cosmeticsLayer=(()=>{
  const PELE=['#ffd9bd','#f1c27d','#c68642','#8d5524','#5c3a21'],COR_C=['#2b2630','#4a2c1c','#e8a23d','#e8584f','#4fb3d9','#f2f2f2'],CAB=['Curto','Espetado','Longo'],GEN=['Prefiro não dizer','Feminino','Masculino','Não binário','Outro (escreva)'];
  const ler=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}},grava=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
  let saldo=ler('moedas',0),tenho=ler('itens',[]),perfil=ler('perfil',{genero:GEN[0],idade:'',skinColor:0,hairStyle:0,hairColor:0,outfitId:0,auraId:0}),looks={};
- const hud=document.createElement('div');hud.style.cssText='position:absolute;z-index:1;left:8px;top:88px;display:flex;gap:6px;align-items:center';$('cena').append(hud);
+ const hud=document.createElement('div');hud.style.cssText='position:absolute;z-index:1;left:8px;top:88px;display:none;gap:6px;align-items:center';$('cena').append(hud);
  const abrir=document.createElement('button');const lojaB=document.createElement('button');hud.append(abrir,lojaB);const mostra=()=>{abrir.textContent='⚙️';lojaB.textContent='🛒';};
  function moedas(n){if(n>0)socialLayer.som('moeda');saldo+=n;grava('moedas',saldo);mostra()}
  function premio(){if(!s||!s.win||!s.p.some(p=>p.id===pid)||ler('pago',0)===s.ini)return;grava('pago',s.ini);const venceu=(s.vid?s.vid===pid:s.p.find(p=>p.id===pid).n===s.win);moedas(venceu?50:15);socialLayer.fimPartida(venceu)}
@@ -4535,7 +4582,7 @@ function clonar(src){const c=src.clone(true),a=[],b=[];src.traverse(o=>a.push(o)
    const a=g.userData.acao,hp=g.userData.morto;
    if(hp)toca('Death01',true);else if(a&&t<a.ate)toca(a.nome,true);else if(g.userData.sentado)toca('Sitting_Idle_Loop');else toca(vel>6?'Sprint_Loop':vel>3?'Jog_Fwd_Loop':vel>.3?'Walk_Loop':g.userData.arma==='espada'?'Sword_Idle':'Idle_Loop');
    mix.update(Math.min(.05,dt))}}
- function troca(g,n){if(!T.GLTFLoader)return;const blocos=g.children.slice();const fontes=['','models/','https://raw.githubusercontent.com/anonimouai/Uno-3D/main/','https://anonimouai.github.io/Uno-3D/'],baixa=(k,ok,no)=>new T.GLTFLoader().load(fontes[k]+n+'.glb',ok,undefined,e=>k+1<fontes.length?baixa(k+1,ok,no):no(e));
+ function troca(g,n){if(!T.GLTFLoader)return;const blocos=g.children.slice();const fontes=['','https://raw.githubusercontent.com/anonimouai/Uno-3D/main/','https://anonimouai.github.io/Uno-3D/'],baixa=(k,ok,no)=>new T.GLTFLoader().load(fontes[k]+n+'.glb',ok,undefined,e=>k+1<fontes.length?baixa(k+1,ok,no):no(e));
   cache[n]=cache[n]||new Promise((ok,no)=>baixa(0,a=>{a.scene.traverse(o=>{if(o.isMesh&&o.material.map){o.material.map.encoding=T.LinearEncoding;o.material.needsUpdate=true}});clipes[n]=a.animations||[];ok(a.scene)},no));
   cache[n].then(m=>{const c=clonar(m),antes=new T.Vector3(),agora=new T.Vector3();let fase=0,vAnt=0;blocos.forEach(o=>g.remove(o));centrar(c);g.add(c);
    const membros=[];c.traverse(o=>{if(!o.isMesh&&!o.isBone&&o.type!=='Object3D')return;const nm=(o.name||'').toLowerCase();
@@ -4793,7 +4840,8 @@ function desenha(){desenha3D();faiscas();$('acoes').textContent='';$('mao').text
  clearTimeout(tRobo);if(!s.win&&robozinho(s.p[s.turn].id)&&s.p.find(p=>!robozinho(p.id))?.id===pid)tRobo=setTimeout(robo,s.spin?4500:1500);
  if(s.g)return desenhaLudo();
  const minha=!s.win&&s.p[s.turn].id===pid;
- const msgKey=s.msg+(s.p[s.turn]?.id||'')+(s.color||'');
+ const handLen=(s.h[pid]||[]).length;
+const msgKey=s.msg+(s.p[s.turn]?.id||'')+(s.color||'')+handLen;
 if(!window._lastMsg||window._lastMsg!==msgKey){window._lastMsg=msgKey;
 $('info').textContent=s.win?'🏆 '+s.win+' venceu!':s.msg+'. Cor: '+NOME[s.color]+'. '+(minha?'Sua vez':'Vez de '+s.p[s.turn].n)+', depois '+s.p[prox(1)].n+'.';}
  (s.h[pid]||[]).forEach((c,i)=>{
@@ -4801,8 +4849,14 @@ $('info').textContent=s.win?'🏆 '+s.win+' venceu!':s.msg+'. Cor: '+NOME[s.colo
   b.className='c'+('69'.includes(c[1])?' u':'');
   b.disabled=!minha||!pode(c);
   b.setAttribute('aria-label',(NOME[c[0]]||'Coringa')+' '+face(c));
-  b.textContent=face(c);
-  b.style.cssText='width:54px;height:76px;background:'+COR[c[0]]+';color:#fff;font-weight:700;font-size:18px;border-radius:8px;border:2px solid #fff;box-shadow:0 2px 4px #0004;display:flex;align-items:center;justify-content:center';
+  const val=c[1]==='S'?'skip':c[1]==='R'?'reverse':c[1]==='+'?'draw':c[1]==='W'?'wild':c[1];
+  const colMap={'g':'green','p':'purple','b':'purple','r':'red','y':'yellow','w':'wild'};
+  const col=colMap[c[0]]||'green';
+  const img='cards/color_'+col+'_'+val+'.png';
+  b.textContent='';
+  const underline=(c[1]==='6'||c[1]==='9')?'<div style="position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:60%;height:3px;background:#000;border-radius:1px"></div>':'';
+  b.style.cssText='width:54px;height:76px;background:url('+img+') center/cover no-repeat;border-radius:8px;border:2px solid #fff;box-shadow:0 2px 4px #0004;position:relative';
+  if(underline)b.innerHTML=underline;
 });
  $('acoes').textContent='';
  if(minha)botao('acoes',s.drew?'Passar a vez':'Comprar carta',comprar);
@@ -4924,7 +4978,7 @@ if(!Object.keys(inv).length){dar('madeira',10);dar('pedra',5);dar('tocha',2);sal
 const css=document.createElement('style');css.textContent='#ctxDir{position:fixed;z-index:5;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;align-items:flex-end;gap:8px;max-width:min(46vw,180px);pointer-events:none}body.mapa #ctxDir{display:flex}.col{position:static!important;z-index:5;display:none;border:0;border-radius:18px;background:#fffaf2;color:#4a3b32;font-weight:bold;padding:10px 14px;box-shadow:0 2px 0 #0003;max-width:170px;white-space:normal;line-height:1.2;text-align:center;pointer-events:auto;right:auto!important;bottom:auto!important;left:auto!important;top:auto!important}body.mapa .col.on{display:block}#bicho,#bmModo{position:static!important;right:auto!important;bottom:auto!important;max-width:170px;pointer-events:auto}';document.head.append(css);
 if(!document.getElementById('ctxDir')){const c=document.createElement('div');c.id='ctxDir';document.body.append(c)}
 const el=(tag,style)=>{const e=document.createElement(tag);e.className='col';e.style.cssText=style;document.getElementById('ctxDir').append(e);return e};
-const botao=el('button',''),mochila=(()=>{const e=document.createElement('button');e.className='col';e.style.cssText='position:fixed!important;left:8px;top:140px;right:auto;padding:6px 10px;font-size:20px;z-index:5';document.body.append(e);return e})(),
+const botao=el('button',''),mochila=(()=>{const e=document.createElement('button');e.className='col';e.style.cssText='position:fixed!important;left:8px;top:96px;right:auto;padding:4px;font-size:22px;z-index:5;background:transparent!important;border:0!important';document.body.append(e);return e})(),
  painel=el('div','right:12px;top:48px;max-height:60%;overflow:auto;white-space:pre-line;line-height:1.7;display:none'),recado=el('div','left:50%;top:44px;transform:translateX(-50%);white-space:nowrap');
 mochila.textContent='🎒';
 let invAberto=false;
@@ -5702,8 +5756,8 @@ document.body.append(btnAdotar);
 btnAdotar.onclick=()=>tentarAdotar(eu.x,eu.z);
 
 const btnVender=document.createElement('button');
-btnVender.textContent='🪶 Vender pena (50🪙)';
-btnVender.style.cssText='position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right));bottom:240px;display:none;border:0;border-radius:14px;background:#fffaf2;padding:8px 12px';
+btnVender.textContent='🪶';
+btnVender.id='btnVender';btnVender.style.cssText='width:32px;height:32px;border:0;background:transparent;font-size:20px;padding:0';
 document.body.append(btnVender);
 btnVender.onclick=venderPena;
 
@@ -5881,7 +5935,7 @@ let mostrar=localStorage.getItem(KEY)==='1';
 
 const overlay=document.createElement('div');
 overlay.id='coordsOverlay';
-overlay.style.cssText='position:fixed;z-index:6;left:8px;top:80px;background:transparent;color:#4a3b32;font:bold 12px sans-serif;text-shadow:0 1px 2px #fff,0 0 4px #fff;pointer-events:none;display:none';
+overlay.style.cssText='position:fixed;z-index:6;left:8px;top:80px;display:none;background:transparent;color:#4a3b32;font:bold 12px sans-serif;text-shadow:0 1px 2px #fff,0 0 4px #fff;pointer-events:none;display:none';
 document.body.append(overlay);
 
 const btn=document.createElement('button');
@@ -5904,7 +5958,7 @@ function atualizar(){
   // caverna
   if(document.getElementById('editorLivro')&&window.px!==undefined){/* skip */}
   overlay.textContent='X '+x.toFixed(0)+'  Y '+y.toFixed(1)+'  Z '+z.toFixed(0)+(prof?'  · '+prof:'');
-  overlay.style.display='';
+  overlay.style.display='none';
 }
 setInterval(atualizar,400);
 })();
@@ -5996,8 +6050,13 @@ setInterval(()=>{
 
 // Botões de construção
 const btnConst=document.createElement('button');
-btnConst.textContent='🏗️ Construir';
-btnConst.style.cssText='position:fixed;z-index:4;right:max(8px,env(safe-area-inset-right));top:52px;display:none;border:0;border-radius:14px;background:#fffaf2;padding:8px 12px;font-weight:bold';
+btnConst.textContent='🏗️';
+btnConst.style.cssText='position:fixed;z-index:4;right:max(8px,env(safe-area-inset-right));top:52px;display:none;border:0;background:transparent;padding:4px;font-size:22px';
+
+const btnMachado=document.createElement('button');
+btnMachado.id='btnMachado';btnMachado.textContent='🪓';
+btnMachado.style.cssText='position:fixed;right:max(14px,env(safe-area-inset-right));bottom:140px;z-index:5;background:transparent;border:0;font-size:24px';
+document.body.append(btnMachado);
 document.body.append(btnConst);
 btnConst.onclick=()=>{
   const m=document.createElement('div');
@@ -6157,8 +6216,8 @@ window.fechaMenus=()=>{
 
 // Menu de construção modular
 const btnMod=document.createElement('button');
-btnMod.textContent='🧱 Modular';
-btnMod.style.cssText='position:fixed;z-index:4;right:max(8px,env(safe-area-inset-right));top:94px;display:none;border:0;border-radius:14px;background:#fffaf2;padding:8px 12px;font-weight:bold';
+btnMod.textContent='🧱';
+btnMod.style.cssText='position:fixed;z-index:4;right:max(8px,env(safe-area-inset-right));top:94px;display:none;border:0;background:transparent;padding:4px;font-size:22px';
 document.body.append(btnMod);
 btnMod.onclick=()=>{
   if(window.fechaMenus)window.fechaMenus();
@@ -6503,8 +6562,8 @@ painel.id='painelMissoes';
 painel.style.cssText='position:fixed;z-index:4;left:8px;top:110px;background:#fffaf2cc;padding:8px;border-radius:12px;font-size:11px;max-width:180px;display:none';
 document.body.append(painel);
 const btnMis=document.createElement('button');
-btnMis.textContent='📋 Missões';
-btnMis.style.cssText='position:fixed;z-index:4;left:8px;top:100px;border:0;border-radius:12px;background:#fffaf2;padding:6px 10px;font-weight:bold;font-size:12px';
+btnMis.textContent='📋';
+btnMis.id='btnMis';btnMis.style.cssText='width:32px;height:32px;border:0;background:transparent;font-size:20px;padding:0';
 document.body.append(btnMis);
 btnMis.onclick=()=>{painel.style.display=painel.style.display==='none'?'':'none';renderMissoes()};
 
@@ -6637,7 +6696,8 @@ function importarSave(file){
 
 // Botões nas configurações
 function adicionarBotoes(){
-  const menu=document.querySelector('.menu')||document.body;
+  const menu=document.querySelector('.menu');
+  if(!menu)return;
   const div=document.createElement('div');
   div.style.cssText='display:flex;gap:6px;margin:8px 0;flex-wrap:wrap';
   const exp=document.createElement('button');
@@ -6942,4 +7002,1567 @@ setTimeout(()=>{
 window.colocarModelo=colocar;
 window.MODELOS_ROAD_RIVER=MODELOS;
 })();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  const groupLeft=document.createElement('div');
+  groupLeft.id='hud-left';
+  groupLeft.style.cssText='position:fixed!important;top:4px!important;left:8px!important;display:flex!important;gap:4px!important;z-index:9999!important';
+  document.body.appendChild(groupLeft);
+  const groupRight=document.createElement('div');
+  groupRight.id='hud-right';
+  groupRight.style.cssText='position:fixed!important;top:4px!important;right:60px!important;display:flex!important;gap:4px!important;z-index:9999!important';
+  document.body.appendChild(groupRight);
+  const iconsLeft=[['⚙️','abrir'],['🛒','lojaB'],['🏆','btnRank'],['📞','btnCall']];
+  const iconsRight=[['📝','btnMis'],['🏗️','btnConst'],['🔨','btnBuild'],['🪶','btnVender'],['😃','bemo'],['🗺️','bmapa']];
+  const makeBtn=(txt,id,parent)=>{
+    const b=document.createElement('button');
+    b.textContent=txt;
+    b.style.cssText='width:32px;height:32px;border:0;background:transparent;font-size:20px;cursor:pointer';
+    b.onclick=()=>{const el=document.getElementById(id);if(el)el.click()};
+    parent.appendChild(b);
+  };
+  iconsLeft.forEach(([t,i])=>makeBtn(t,i,groupLeft));
+  iconsRight.forEach(([t,i])=>makeBtn(t,i,groupRight));
+});
+
+// ===== MÓDULO: Recursos, Mineração, Crafting e Construção =====
+const Recursos = (() => {
+  // Inventário simples
+  const inv = { madeira: 10, pedra: 5, terra: 0, minerio: 0, tabua: 0, fundacao: 0, parede: 0, telhado: 0 };
+  
+  // Receitas
+  const receitas = {
+    tabua: { ing: { madeira: 1 }, out: { tabua: 2 } },
+    fundacao: { ing: { pedra: 4 }, out: { fundacao: 1 } },
+    parede: { ing: { tabua: 4 }, out: { parede: 1 } },
+    telhado: { ing: { tabua: 4 }, out: { telhado: 1 } }
+  };
+  
+  // Nós de recurso
+  const nos = [];
+  const respawns = [];
+  
+  // Células cavadas
+  const cavadas = new Set();
+  
+  // Peças construídas
+  const pecas = [];
+  
+  // Fabricar
+  function fabricar(id) {
+    const r = receitas[id];
+    if (!r) return false;
+    for (const [k, v] of Object.entries(r.ing)) {
+      if ((inv[k] || 0) < v) return false;
+    }
+    for (const [k, v] of Object.entries(r.ing)) inv[k] -= v;
+    for (const [k, v] of Object.entries(r.out)) inv[k] = (inv[k] || 0) + v;
+    return true;
+  }
+  
+  // Coletar nó
+  function coletar(no, ferramenta) {
+    const dano = (ferramenta === no.ferramentaIdeal) ? 2 : 1;
+    no.hp -= dano;
+    if (no.hp <= 0) {
+      no.visivel = false;
+      inv[no.drops] = (inv[no.drops] || 0) + 1;
+      respawns.push({ no, tempo: Date.now() + 30000 });
+    }
+  }
+  
+  // Cavar
+  function cavar(x, y, z) {
+    const key = `${Math.floor(x)},${Math.floor(y)},${Math.floor(z)}`;
+    if (cavadas.has(key)) return null;
+    cavadas.add(key);
+    const drop = y >= 0 ? 'terra' : y >= -3 ? 'pedra' : Math.random() < .3 ? 'minerio' : 'pedra';
+    inv[drop] = (inv[drop] || 0) + 1;
+    return drop;
+  }
+  
+  // Construir
+  function construir(tipo, x, y, z, rot) {
+    if ((inv[tipo] || 0) < 1) return false;
+    inv[tipo]--;
+    pecas.push({ id: pecas.length, tipo, x: Math.round(x), y, z: Math.round(z), rot: rot || 0 });
+    return true;
+  }
+  
+  // Exportar/Importar
+  function exportarDelta() {
+    return JSON.stringify({ cavadas: [...cavadas], respawns, pecas, inv });
+  }
+  function importarDelta(json) {
+    try {
+      const d = JSON.parse(json);
+      if (d.cavadas) d.cavadas.forEach(k => cavadas.add(k));
+      if (d.pecas) pecas.push(...d.pecas);
+      if (d.inv) Object.assign(inv, d.inv);
+    } catch (e) {}
+  }
+  
+  // Tick de respawn
+  function tick() {
+    const agora = Date.now();
+    for (let i = respawns.length - 1; i >= 0; i--) {
+      if (agora > respawns[i].tempo) {
+        respawns[i].no.hp = respawns[i].no.hpMax;
+        respawns[i].no.visivel = true;
+        respawns.splice(i, 1);
+      }
+    }
+  }
+  
+  return { inv, receitas, fabricar, coletar, cavar, construir, exportarDelta, importarDelta, tick, nos, pecas };
+})();
+window.Recursos = Recursos;
+
+// ===== INTEGRAÇÃO VISUAL: Ghost, Hotbar, Crafting UI =====
+(function() {
+  // Ghost de construção
+  let ghost = null, modoBuild = false, pecaSelecionada = 'parede', rotacao = 0;
+  
+  function criarGhost() {
+    if (ghost) return;
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x00ff00, transparent: true, opacity: 0.4 });
+    ghost = new THREE.Mesh(geo, mat);
+    ghost.visible = false;
+    if (typeof cena !== 'undefined') cena.add(ghost);
+  }
+  
+  function atualizarGhost(x, y, z, livre) {
+    criarGhost();
+    ghost.position.set(Math.round(x), y + 0.5, Math.round(z));
+    ghost.rotation.y = rotacao * Math.PI / 180;
+    ghost.material.color.set(livre ? 0x00ff00 : 0xff0000);
+    ghost.visible = modoBuild;
+  }
+  
+  // Tremor no impacto
+  function tremor(obj) {
+    if (!obj) return;
+    const orig = obj.scale.clone();
+    obj.scale.multiplyScalar(1.1);
+    setTimeout(() => obj.scale.copy(orig), 100);
+  }
+  
+  // UI de Crafting
+  const craftUI = document.createElement('div');
+  craftUI.id = 'craftUI';
+  craftUI.style.cssText = 'position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fff;padding:10px;border-radius:8px;display:none;z-index:100';
+  craftUI.innerHTML = '<b>Crafting</b><br><button onclick="Recursos.fabricar(\'tabua\')">Tábua</button> <button onclick="Recursos.fabricar(\'parede\')">Parede</button> <button onclick="Recursos.fabricar(\'fundacao\')">Fundação</button> <button onclick="Recursos.fabricar(\'telhado\')">Telhado</button>';
+  document.body.appendChild(craftUI);
+  
+  // Hotbar de construção
+  const buildBar = document.createElement('div');
+  buildBar.id = 'buildBar';
+  buildBar.style.cssText = 'position:fixed;bottom:60px;left:50%;transform:translateX(-50%);display:none;z-index:100';
+  buildBar.innerHTML = '<button onclick="pecaSelecionada=\'fundacao\'">Fundação</button> <button onclick="pecaSelecionada=\'parede\'">Parede</button> <button onclick="pecaSelecionada=\'telhado\'">Telhado</button> <button onclick="rotacao=(rotacao+90)%360">Girar</button>';
+  document.body.appendChild(buildBar);
+  
+  // Toggle modo construção
+  window.toggleBuild = function() {
+    modoBuild = !modoBuild;
+    buildBar.style.display = modoBuild ? 'block' : 'none';
+    craftUI.style.display = modoBuild ? 'block' : 'none';
+    if (ghost) ghost.visible = modoBuild;
+  };
+  
+  // Expor funções
+  window.atualizarGhost = atualizarGhost;
+  window.tremor = tremor;
+  window.pecaSelecionada = () => pecaSelecionada;
+  window.rotacaoBuild = () => rotacao;
+  
+  // Botão de construção no HUD
+  const btnBuild = document.createElement('button');
+  btnBuild.textContent = '🏗️';
+  btnBuild.style.cssText = 'position:fixed;top:8px;left:8px;width:36px;height:36px;font-size:20px;background:none;border:none;cursor:pointer;z-index:50';
+  btnBuild.onclick = () => window.toggleBuild();
+  document.body.appendChild(btnBuild);
+})();
+
+// ===== MÓDULO: Fazenda (modelos de agricultura) =====
+const Fazenda = (() => {
+  const modelos = [
+    'farmer_woman', 'chicken', 'bush_hydrangea', 'fence_picket_gate',
+    'fence_picket', 'chicken_coop', 'crate_pumpkin', 'market_stall_red',
+    'fence_picket_post', 'tile_grass', 'pumpkin_stage3', 'watering_can',
+    'pumpkin_stage2', 'scarecrow', 'pumpkin_stage1', 'pumpkin',
+    'tile_path', 'tile_soil_tilled', 'tree_apple', 'wheelbarrow'
+  ];
+  const cache = {};
+  const loader = new THREE.GLTFLoader();
+  
+  function carregar(nome, cb) {
+    if (cache[nome]) { cb(cache[nome].clone()); return; }
+    loader.load('models/' + nome + '.glb', gltf => {
+      cache[nome] = gltf.scene;
+      cb(gltf.scene.clone());
+    }, undefined, () => cb(null));
+  }
+  
+  function plantar(tipo, x, z) {
+    const nome = tipo === 'abobora' ? 'pumpkin_stage1' : 'tile_soil_tilled';
+    carregar(nome, mesh => {
+      if (!mesh) return;
+      mesh.position.set(x, 0, z);
+      if (typeof cena !== 'undefined') cena.add(mesh);
+    });
+  }
+  
+  function cerca(x, z, giro) {
+    carregar('fence_picket', mesh => {
+      if (!mesh) return;
+      mesh.position.set(x, 0, z);
+      mesh.rotation.y = (giro || 0) * Math.PI / 180;
+      if (typeof cena !== 'undefined') cena.add(mesh);
+    });
+  }
+  
+  return { modelos, carregar, plantar, cerca };
+})();
+window.Fazenda = Fazenda;
+
+// ===== Carregar cena de fazenda (sampler.json) =====
+Fazenda.carregarCena = function(json) {
+  const cena = typeof json === 'string' ? JSON.parse(json) : json;
+  if (!cena.models) return;
+  for (const m of cena.models) {
+    Fazenda.carregar(m.model, mesh => {
+      if (!mesh) return;
+      mesh.position.set(m.pos[0], m.pos[1], m.pos[2]);
+      mesh.rotation.y = (m.rot_y || 0) * Math.PI / 180;
+      if (m.scale) mesh.scale.set(m.scale[0], m.scale[1], m.scale[2]);
+      if (typeof window.cena !== 'undefined') window.cena.add(mesh);
+    });
+  }
+};
+
+// ===== Construção de Fazenda (conectar modelos ao crafting) =====
+const FarmBuild = (() => {
+  const pecas = {
+    cerca: { modelo: 'fence_picket', custo: { madeira: 2 } },
+    portao: { modelo: 'fence_picket_gate', custo: { madeira: 3 } },
+    poste: { modelo: 'fence_picket_post', custo: { madeira: 1 } },
+    abobora: { modelo: 'pumpkin_stage1', custo: { terra: 1 } },
+    espantalho: { modelo: 'scarecrow', custo: { madeira: 3, pedra: 1 } },
+    galinheiro: { modelo: 'chicken_coop', custo: { madeira: 10, pedra: 5 } },
+    barraca: { modelo: 'market_stall_red', custo: { madeira: 8, tabua: 4 } },
+    arvore: { modelo: 'tree_apple', custo: { madeira: 1 } },
+    arbusto: { modelo: 'bush_hydrangea', custo: { terra: 1 } },
+    chao_grama: { modelo: 'tile_grass', custo: {} },
+    chao_terra: { modelo: 'tile_soil_tilled', custo: {} },
+    chao_caminho: { modelo: 'tile_path', custo: { pedra: 1 } }
+  };
+  
+  let selecionada = null, rotacao = 0, ghost = null;
+  
+  function podeConstruir(tipo) {
+    const p = pecas[tipo];
+    if (!p) return false;
+    for (const [k, v] of Object.entries(p.custo)) {
+      if ((Recursos.inv[k] || 0) < v) return false;
+    }
+    return true;
+  }
+  
+  function construir(tipo, x, z) {
+    if (!podeConstruir(tipo)) return false;
+    const p = pecas[tipo];
+    for (const [k, v] of Object.entries(p.custo)) Recursos.inv[k] -= v;
+    Fazenda.carregar(p.modelo, mesh => {
+      if (!mesh) return;
+      mesh.position.set(Math.round(x), 0, Math.round(z));
+      mesh.rotation.y = rotacao * Math.PI / 180;
+      if (typeof cena !== 'undefined') cena.add(mesh);
+    });
+    return true;
+  }
+  
+  function selecionar(tipo) {
+    selecionada = tipo;
+    if (!ghost) {
+      const geo = new THREE.BoxGeometry(1, 0.5, 1);
+      const mat = new THREE.MeshBasicMaterial({ color: 0x00ff00, transparent: true, opacity: 0.3 });
+      ghost = new THREE.Mesh(geo, mat);
+      if (typeof cena !== 'undefined') cena.add(ghost);
+    }
+    ghost.visible = !!tipo;
+  }
+  
+  function girar() { rotacao = (rotacao + 90) % 360; }
+  
+  function atualizarGhost(x, z) {
+    if (!ghost || !selecionada) return;
+    ghost.position.set(Math.round(x), 0.25, Math.round(z));
+    ghost.rotation.y = rotacao * Math.PI / 180;
+    ghost.material.color.set(podeConstruir(selecionada) ? 0x00ff00 : 0xff0000);
+  }
+  
+  function confirmar(x, z) {
+    if (!selecionada) return false;
+    return construir(selecionada, x, z);
+  }
+  
+  return { pecas, selecionar, girar, atualizarGhost, confirmar, podeConstruir };
+})();
+window.FarmBuild = FarmBuild;
+
+// ===== Avatar Comprável: Farmer Woman =====
+(function() {
+  const AVATAR_FAZENDEIRA = {
+    id: 'farmer_woman',
+    nome: 'Fazendeira',
+    preco: 2500,
+    modelo: 'farmer_woman'
+  };
+  
+  // Adicionar à loja se existir
+  if (typeof window.lojaItens !== 'undefined') {
+    window.lojaItens.push(AVATAR_FAZENDEIRA);
+  } else {
+    window.lojaItens = [AVATAR_FAZENDEIRA];
+  }
+  
+  // Função de compra
+  window.comprarFazendeira = function() {
+    const saldo = +(localStorage.moedas || 0);
+    if (saldo < 2500) { alert('Moedas insuficientes!'); return false; }
+    localStorage.moedas = saldo - 2500;
+    localStorage.avatarFazendeira = '1';
+    if (typeof cosmeticsLayer !== 'undefined' && cosmeticsLayer.moedas) cosmeticsLayer.moedas(0);
+    alert('Fazendeira comprada!');
+    return true;
+  };
+  
+  // Verificar se possui
+  window.temFazendeira = function() {
+    return localStorage.avatarFazendeira === '1';
+  };
+  
+  // Equipar
+  window.equiparFazendeira = function() {
+    if (!window.temFazendeira()) return false;
+    localStorage.avatarAtual = 'farmer_woman';
+    return true;
+  };
+})();
+
+// ===== Fazenda Temporária (até 01/01/2027 12:00 BRT) =====
+(function() {
+  const FIM = new Date('2027-01-01T12:00:00-03:00').getTime();
+  const POS = { x: 150, z: 150 }; // longe das vilas
+  
+  function ativa() { return Date.now() < FIM; }
+  
+  // Marcar no mapa
+  if (typeof ZONAS !== 'undefined') {
+    ZONAS.push(['Fazenda', POS.x, POS.z, '#7fae4e']);
+  }
+  
+  // Bloquear animais na área
+  const areaFarm = { x: POS.x, z: POS.z, r: 20 };
+  const livreBichoOrig = window.livreBicho;
+  window.livreBicho = function(x, z) {
+    if (ativa() && Math.hypot(x - areaFarm.x, z - areaFarm.z) < areaFarm.r) return false;
+    return livreBichoOrig ? livreBichoOrig(x, z) : true;
+  };
+  
+  // Montar fazenda
+  function montar() {
+    if (!ativa()) return;
+    const itens = [
+      ['tile_grass', 0, 0], ['tile_grass', 1, 0], ['tile_grass', 2, 0],
+      ['tile_grass', 0, 1], ['tile_path', 1, 1], ['tile_grass', 2, 1],
+      ['tile_grass', 0, 2], ['tile_grass', 1, 2], ['tile_grass', 2, 2],
+      ['fence_picket', -1, 0], ['fence_picket', -1, 1], ['fence_picket', -1, 2],
+      ['fence_picket', 3, 0], ['fence_picket', 3, 1], ['fence_picket', 3, 2],
+      ['pumpkin_stage3', 1, 0], ['scarecrow', 0, 2], ['tree_apple', 2, 2],
+      ['chicken_coop', 4, 1], ['market_stall_red', 4, -1]
+    ];
+    for (const [modelo, dx, dz] of itens) {
+      Fazenda.carregar(modelo, mesh => {
+        if (!mesh || !ativa()) return;
+        mesh.position.set(POS.x + dx, 0, POS.z + dz);
+        mesh.userData.farmTemp = true;
+        if (typeof cena !== 'undefined') cena.add(mesh);
+      });
+    }
+  }
+  
+  // Remover após prazo
+  function verificar() {
+    if (!ativa()) {
+      if (typeof cena !== 'undefined') {
+        cena.traverse(o => {
+          if (o.userData && o.userData.farmTemp) cena.remove(o);
+        });
+      }
+    }
+  }
+  
+  setTimeout(montar, 2000);
+  setInterval(verificar, 60000);
+  window.fazendaTemp = { ativa, POS };
+})();
+</script>
+<style>
+/* Fix: botões superiores com toque */
+#top-right-hud, #top-left-hud, .hud-btn { pointer-events: auto !important; z-index: 100 !important; }
+#top-right-hud button, #top-left-hud button { pointer-events: auto !important; touch-action: manipulation; }
+
+/* Fix: esconder ícones ao abrir chat */
+body.chat-open #top-right-hud .grupo-b,
+body.chat-open .grupo-b,
+.chat-open #top-right-hud button:nth-child(n+5) { display: none !important; }
+
+/* Fix: crafting não trava */
+#craftUI, #buildBar { pointer-events: auto; z-index: 90; }
+body.chat-open #craftUI, body.chat-open #buildBar { display: none !important; }
+
+/* Fix: banners de zona com margem */
+.zona-banner, .aviso { margin-top: 48px; }
+</style>
+<script>
+// Guard de chat
+(function() {
+  const origChat = window.abrirChat || window.toggleChat;
+  window.toggleChat = function() {
+    document.body.classList.toggle('chat-open');
+    if (origChat) origChat();
+  };
+  
+  // Fechar crafting ao mover
+  let lastPos = null;
+  setInterval(() => {
+    const p = typeof jogador === 'function' ? jogador() : null;
+    if (p && lastPos && (Math.abs(p.x - lastPos.x) > 2 || Math.abs(p.z - lastPos.z) > 2)) {
+      const craft = document.getElementById('craftUI');
+      if (craft) craft.style.display = 'none';
+    }
+    if (p) lastPos = { x: p.x, z: p.z };
+  }, 500);
+})();
+</script>
+
+<style>
+/* Forçar esconder crafting e ícones */
+#craftUI { display: none !important; }
+#craftUI.aberto { display: block !important; }
+body.chat-open #craftUI { display: none !important; }
+
+/* Esconder ícones ao abrir chat */
+body.chat-open #top-right-hud button:nth-child(n+5) { display: none !important; }
+</style>
+<script>
+(function() {
+  // Botão de fechar crafting
+  const craft = document.getElementById('craftUI');
+  if (craft && !craft.querySelector('.fechar')) {
+    const btn = document.createElement('button');
+    btn.className = 'fechar';
+    btn.textContent = '✕';
+    btn.style.cssText = 'position:absolute;top:4px;right:4px;background:#f44;color:#fff;border:0;border-radius:50%;width:24px;height:24px;cursor:pointer';
+    btn.onclick = () => craft.classList.remove('aberto');
+    craft.appendChild(btn);
+  }
+  
+  // Detectar chat aberto
+  // Observer removido - causava loop infinito
+})();
+</script>
+
+<style>
+body.chat-open #top-right-hud button:nth-child(n+5) { display: none !important; }
+</style>
+
+<script>
+setInterval(() => {
+  const chat = document.querySelector('[style*="Tradução"]');
+  if (chat && chat.offsetParent !== null) {
+    document.body.classList.add('chat-open');
+  } else {
+    document.body.classList.remove('chat-open');
+  }
+}, 200);
+</script>
+
+<style>
+#top-right-hud, #top-right-hud *, 
+#top-left-hud, #top-left-hud *,
+button, .hud-btn { 
+  pointer-events: auto !important; 
+  z-index: 9999 !important;
+  touch-action: manipulation !important;
+}
+#top-right-hud { z-index: 10000 !important; }
+</style>
+
+<style>
+#hud-left, #hud-left *, #hud-right, #hud-right * {
+  pointer-events: auto !important;
+  z-index: 99999 !important;
+  touch-action: manipulation !important;
+}
+#hud-left { left: 8px !important; top: 4px !important; }
+#hud-right { right: 60px !important; top: 4px !important; }
+</style>
+
+<style>
+#hud-left { display: flex !important; position: fixed !important; top: 4px !important; left: 8px !important; z-index: 99999 !important; }
+#hud-right { display: flex !important; position: fixed !important; top: 4px !important; right: 60px !important; z-index: 99999 !important; }
+#hud-left button, #hud-right button { pointer-events: auto !important; }
+</style>
+
+<script>
+// ===== EXPANSÃO: 10 VILAS + 30 MESAS + CHATS ISOLADOS =====
+(function(){
+const VILLAGES = [
+  {id:'v1',name:'Vila Central',center:{x:0,z:0},theme:'padrao',isLegacy:true},
+  {id:'v2',name:'Vila Leste',center:{x:2048,z:0},theme:'floresta',isLegacy:true},
+  {id:'v3',name:'Vila Oeste',center:{x:-2048,z:0},theme:'praia',isLegacy:true},
+  {id:'v4',name:'Vila Norte',center:{x:0,z:-1500},theme:'neve',isLegacy:false},
+  {id:'v5',name:'Vila Sul',center:{x:0,z:1500},theme:'deserto',isLegacy:false},
+  {id:'v6',name:'Vila NE',center:{x:1200,z:-1200},theme:'montanha',isLegacy:false},
+  {id:'v7',name:'Vila NW',center:{x:-1200,z:-1200},theme:'lago',isLegacy:false},
+  {id:'v8',name:'Vila SE',center:{x:1200,z:1200},theme:'caverna',isLegacy:false},
+  {id:'v9',name:'Vila SW',center:{x:-1200,z:1200},theme:'fazenda',isLegacy:false},
+  {id:'v10',name:'Vila Distante',center:{x:1800,z:800},theme:'ruinas',isLegacy:false}
+];
+
+const chatChannels = {};
+VILLAGES.forEach(v => {
+  chatChannels[v.id] = {messages:[], unread:0, tables:{1:[],2:[],3:[]}};
+});
+
+let currentVillage = 'v1';
+let currentTable = null;
+
+function getVillageAt(x, z) {
+  let closest = VILLAGES[0];
+  let minDist = Infinity;
+  VILLAGES.forEach(v => {
+    const d = Math.hypot(x - v.center.x, z - v.center.z);
+    if (d < minDist) { minDist = d; closest = v; }
+  });
+  return minDist < 300 ? closest : null;
+}
+
+function switchChat(villageId) {
+  if (currentVillage === villageId) return;
+  currentVillage = villageId;
+  renderChat();
+}
+
+function renderChat() {
+  const panel = document.getElementById('chatPanel');
+  if (!panel) return;
+  const ch = chatChannels[currentVillage];
+  if (!ch) return;
+  panel.innerHTML = ch.messages.slice(-20).map(m => 
+    `<div><b>${m.n}:</b> ${m.m}</div>`
+  ).join('');
+}
+
+window.VillageSystem = {VILLAGES, chatChannels, getVillageAt, switchChat, currentVillage:()=>currentVillage};
+console.log('VillageSystem: 10 vilas, 30 mesas, 10 chats');
+})();
+</script>
+
+<style>
+#chatFilters{display:flex;gap:4px;padding:4px;background:#0003;border-radius:8px;margin-bottom:4px}
+#chatFilters select{font-size:11px;padding:2px 4px;border-radius:4px;border:0;background:#fff}
+</style>
+<script>
+(function(){
+setTimeout(()=>{
+  const chat = document.getElementById('bolha') || document.querySelector('[id*=chat]');
+  if (!chat) return;
+  const filters = document.createElement('div');
+  filters.id = 'chatFilters';
+  filters.innerHTML = `
+    <select id="filterVila"><option value="">Vila atual</option></select>
+    <select id="filterMesa"><option value="">Todas mesas</option><option>Mesa 1</option><option>Mesa 2</option><option>Mesa 3</option></select>
+    <select id="filterTipo"><option value="">Tudo</option><option>Sistema</option><option>PT</option><option>EN</option><option>ES</option></select>
+  `;
+  chat.insertBefore(filters, chat.firstChild);
+  
+  // Populate villages
+  const sel = document.getElementById('filterVila');
+  if (window.VillageSystem) {
+    window.VillageSystem.VILLAGES.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.id;
+      opt.textContent = v.name;
+      sel.appendChild(opt);
+    });
+  }
+}, 2000);
+})();
+</script>
+
+<script>
+// ===== GERENCIADOR DE MESAS COM STREAMING =====
+(function(){
+const activeTables = new Set();
+const TABLE_RANGE = 50;
+
+function updateTables(playerX, playerZ) {
+  if (!window.VillageSystem) return;
+  window.VillageSystem.VILLAGES.forEach(v => {
+    const dist = Math.hypot(playerX - v.center.x, playerZ - v.center.z);
+    for (let i = 1; i <= 3; i++) {
+      const tableId = `${v.id}-uno-${i}`;
+      if (dist < TABLE_RANGE && !activeTables.has(tableId)) {
+        activeTables.add(tableId);
+        console.log('Mounted:', tableId);
+      } else if (dist > TABLE_RANGE * 1.5 && activeTables.has(tableId)) {
+        activeTables.delete(tableId);
+        console.log('Unmounted:', tableId);
+      }
+    }
+  });
+}
+
+window.TableManager = {updateTables, activeTables, count:()=>activeTables.size};
+console.log('TableManager: streaming ready');
+})();
+</script>
+
+<script>
+// ===== PEÇAS DE CONSTRUÇÃO MODULARES =====
+(function(){
+const BUILDING_PIECES = [
+  'Balcony_Cross_Corner',
+  'Balcony_Cross_Straight',
+  'Balcony_Simple_Corner',
+  'Balcony_Simple_Straight',
+  'Corner_ExteriorWide_Brick',
+  'Corner_ExteriorWide_Wood',
+  'Corner_Exterior_Brick',
+  'Corner_Exterior_TopDown',
+  'Corner_Exterior_TopOnly',
+  'Corner_Exterior_Wood',
+  'Corner_Interior_Big',
+  'Corner_Interior_Small',
+  'DoorFrame_Flat_Brick',
+  'DoorFrame_Flat_WoodDark',
+  'DoorFrame_Round_Brick',
+  'DoorFrame_Round_WoodDark',
+  'Door_1_Flat',
+  'Door_1_Round',
+  'Door_2_Flat',
+  'Door_2_Round',
+  'Door_4_Flat',
+  'Door_4_Round',
+  'Door_8_Flat',
+  'Door_8_Round',
+  'Floor_Brick',
+  'Floor_RedBrick',
+  'Floor_UnevenBrick',
+  'Floor_WoodDark',
+  'Floor_WoodDark_Half1',
+  'Floor_WoodDark_Half2',
+  'Floor_WoodDark_Half3',
+  'Floor_WoodDark_OverhangCorner',
+  'Floor_WoodDark_OverhangCorner2',
+  'Floor_WoodLight',
+  'Floor_WoodLight_OverhangCorner',
+  'Floor_WoodLight_OverhangCorner2',
+  'HoleCover_90Angle',
+  'HoleCover_90Half',
+  'HoleCover_90Stairs',
+  'HoleCover_Straight',
+  'HoleCover_StraightHalf',
+  'Overhang_Plaster_Corner',
+  'Overhang_Plaster_Corner_Front',
+  'Overhang_Plaster_Long',
+  'Overhang_Plaster_Short',
+  'Overhang_RoofIncline_Plaster',
+  'Overhang_RoofIncline_UnevenBricks',
+  'Overhang_Roof_Plaster',
+  'Overhang_Roof_UnevenBricks',
+  'Overhang_Side_Plaster_Long_L',
+  'Overhang_Side_Plaster_Long_R',
+  'Overhang_Side_Plaster_Short_L',
+  'Overhang_Side_Plaster_Short_R',
+  'Overhang_Side_UnevenBrick_Long_L',
+  'Overhang_Side_UnevenBrick_Long_R',
+  'Overhang_Side_UnevenBrick_Short_L',
+  'Overhang_Side_UnevenBrick_Short_R',
+  'Overhang_UnevenBrick_Corner',
+  'Overhang_UnevenBrick_Corner_Front',
+  'Overhang_UnevenBrick_Long',
+  'Overhang_UnevenBrick_Short',
+  'Prop_Brick1',
+  'Prop_Brick2',
+  'Prop_Brick3',
+  'Prop_Brick4',
+  'Prop_Chimney',
+  'Prop_Chimney2',
+  'Prop_Crate',
+  'Prop_ExteriorBorder_Corner',
+  'Prop_ExteriorBorder_Straight1',
+  'Prop_ExteriorBorder_Straight2',
+  'Prop_MetalFence_Ornament',
+  'Prop_MetalFence_Simple',
+  'Prop_Support',
+  'Prop_Vine1',
+  'Prop_Vine2',
+  'Prop_Vine4',
+  'Prop_Vine5',
+  'Prop_Vine6',
+  'Prop_Vine9',
+  'Prop_Wagon',
+  'Prop_WoodenFence_Extension1',
+  'Prop_WoodenFence_Extension2',
+  'Prop_WoodenFence_Single',
+  'Roof_2x4_RoundTile',
+  'Roof_Dormer_RoundTile',
+  'Roof_FrontSupports',
+  'Roof_Front_Brick2',
+  'Roof_Front_Brick4',
+  'Roof_Front_Brick4_Half_L',
+  'Roof_Front_Brick4_Half_R',
+  'Roof_Front_Brick6',
+  'Roof_Front_Brick6_Half_L',
+  'Roof_Front_Brick6_Half_R',
+  'Roof_Front_Brick8',
+  'Roof_Front_Brick8_Half_L',
+  'Roof_Front_Brick8_Half_R',
+  'Roof_Log',
+  'Roof_Modular_RoundTiles',
+  'Roof_RoundTile_2x1',
+  'Roof_RoundTile_2x1_Long',
+  'Roof_RoundTiles_4x4',
+  'Roof_RoundTiles_4x6',
+  'Roof_RoundTiles_4x8',
+  'Roof_RoundTiles_6x10',
+  'Roof_RoundTiles_6x12',
+  'Roof_RoundTiles_6x14',
+  'Roof_RoundTiles_6x4',
+  'Roof_RoundTiles_6x6',
+  'Roof_RoundTiles_6x8',
+  'Roof_RoundTiles_8x10',
+  'Roof_RoundTiles_8x12',
+  'Roof_RoundTiles_8x14',
+  'Roof_RoundTiles_8x8',
+  'Roof_Support2',
+  'Roof_Tower_RoundTiles',
+  'Roof_Wooden_2x1',
+  'Roof_Wooden_2x1_Center',
+  'Roof_Wooden_2x1_Center_Mirror',
+  'Roof_Wooden_2x1_Corner',
+  'Roof_Wooden_2x1_L',
+  'Roof_Wooden_2x1_Middle',
+  'Roof_Wooden_2x1_R',
+  'Stair_Interior_Rails',
+  'Stair_Interior_Simple',
+  'Stair_Interior_Solid',
+  'Stair_Interior_SolidExtended',
+  'Stairs_Exterior_NoFirstStep',
+  'Stairs_Exterior_Platform',
+  'Stairs_Exterior_Platform45',
+  'Stairs_Exterior_Platform45Clean',
+  'Stairs_Exterior_PlatformU',
+  'Stairs_Exterior_SidePlatform',
+  'Stairs_Exterior_Sides',
+  'Stairs_Exterior_Sides45',
+  'Stairs_Exterior_SidesU',
+  'Stairs_Exterior_SingleSide',
+  'Stairs_Exterior_SingleSideThick',
+  'Stairs_Exterior_Straight',
+  'Stairs_Exterior_Straight_Center',
+  'Stairs_Exterior_Straight_L',
+  'Stairs_Exterior_Straight_R',
+  'Wall_Arch',
+  'Wall_BottomCover',
+  'Wall_Plaster_Door_Flat',
+  'Wall_Plaster_Door_Round',
+  'Wall_Plaster_Door_RoundInset',
+  'Wall_Plaster_Straight',
+  'Wall_Plaster_Straight_Base',
+  'Wall_Plaster_Straight_L',
+  'Wall_Plaster_Straight_R',
+  'Wall_Plaster_Window_Thin_Round',
+  'Wall_Plaster_Window_Wide_Flat',
+  'Wall_Plaster_Window_Wide_Flat2',
+  'Wall_Plaster_Window_Wide_Round',
+  'Wall_Plaster_WoodGrid',
+  'Wall_UnevenBrick_Door_Flat',
+  'Wall_UnevenBrick_Door_Round',
+  'Wall_UnevenBrick_Straight',
+  'Wall_UnevenBrick_Window_Thin_Round',
+  'Wall_UnevenBrick_Window_Wide_Flat',
+  'Wall_UnevenBrick_Window_Wide_Round',
+  'WindowShutters_Thin_Flat_Closed',
+  'WindowShutters_Thin_Flat_Open',
+  'WindowShutters_Thin_Round_Closed',
+  'WindowShutters_Thin_Round_Open',
+  'WindowShutters_Wide_Flat_Closed',
+  'WindowShutters_Wide_Flat_Open',
+  'WindowShutters_Wide_Round_Closed',
+  'WindowShutters_Wide_Round_Open',
+  'Window_Roof_Thin',
+  'Window_Roof_Wide',
+  'Window_Thin_Flat1',
+  'Window_Thin_Round1',
+  'Window_Wide_Flat1',
+  'Window_Wide_Round1',
+  'bridge',
+  'building-platform',
+  'building-roof',
+  'building-structure',
+  'bush_hydrangea',
+  'character-archer',
+  'chicken',
+  'chicken_coop',
+  'crate_pumpkin',
+  'farmer_woman',
+  'fence',
+  'fence_picket',
+  'fence_picket_gate',
+  'fence_picket_post',
+  'flag',
+  'grass',
+  'grass-river',
+  'grass-river-crossing',
+  'grass-river-end',
+  'grass-river-end-round',
+  'grass-river-hill',
+  'grass-river-junction',
+  'grass-river-junction-corner',
+  'grass-river-junction-corners',
+  'grass-river-low',
+  'grass-river-low-bridge',
+  'grass-river-low-corner',
+  'grass-river-low-transition',
+  'grass-river-split',
+  'grass-river-water',
+  'grass-road',
+  'grass-road-bridge-walls',
+  'grass-road-bridge-walls-transition',
+  'grass-road-bump',
+  'grass-road-corner',
+  'grass-road-corner-inner-round',
+  'grass-road-corner-inner-square',
+  'grass-road-corner-large',
+  'grass-road-corner-large-open',
+  'grass-road-crossing',
+  'grass-road-end',
+  'grass-road-end-round',
+  'grass-road-hill',
+  'grass-road-hill-low',
+  'grass-road-hill-low-open',
+  'grass-road-hill-open',
+  'grass-road-hill-variant-a',
+  'grass-road-hill-variant-b',
+  'grass-road-hill-variant-c',
+  'grass-road-junction',
+  'grass-road-junction-small',
+  'grass-road-low',
+  'grass-road-low-bridge',
+  'grass-road-low-corner',
+  'grass-road-low-hill',
+  'grass-road-low-transition',
+  'grass-road-open-corner',
+  'grass-road-open-corner-round',
+  'grass-road-open-junction',
+  'grass-road-open-side',
+  'grass-road-overhang',
+  'grass-road-overhang-open',
+  'grass-road-overhang-walls',
+  'grass-road-parking-crossing',
+  'grass-road-parking-junction',
+  'grass-road-pedestrian',
+  'grass-road-roundabout',
+  'grass-road-roundabout-assembled',
+  'grass-road-roundabout-corner',
+  'grass-road-roundabout-exit',
+  'grass-road-small',
+  'grass-road-small-corner',
+  'grass-road-small-crossing',
+  'grass-road-small-end',
+  'grass-road-small-end-round',
+  'grass-road-small-junction',
+  'grass-road-small-split',
+  'grass-road-small-split-straight',
+  'grass-road-transition',
+  'grass-road-wall-corner',
+  'grass-road-wall-corner-inner',
+  'grass-road-wall-corner-inner-round',
+  'grass-road-wall-corner-round',
+  'grass-road-wall-corner-smooth',
+  'grass-road-wall-side',
+  'grass-road-wall-transition',
+  'grass-water-corner',
+  'grass-water-side',
+  'grass-waterfall',
+  'grass-waterfall-edge',
+  'ladder',
+  'market_stall_red',
+  'patch-dirt',
+  'patch-grass',
+  'pavement-river',
+  'pavement-river-bridge',
+  'pavement-river-bridge-hill',
+  'pavement-river-corner',
+  'pavement-river-crossing',
+  'pavement-river-end',
+  'pavement-river-end-round',
+  'pavement-river-hill',
+  'pavement-river-junction',
+  'pavement-river-junction-corner',
+  'pavement-river-junction-corners',
+  'pavement-river-low',
+  'pavement-river-low-bridge',
+  'pavement-river-low-corner',
+  'pavement-river-low-transition',
+  'pavement-river-split',
+  'pavement-river-water',
+  'pavement-road',
+  'pavement-road-bridge-bridge-block',
+  'pavement-road-bridge-bridge-overhang',
+  'pavement-road-bridge-bridge-overhang-large',
+  'pavement-road-bridge-walls',
+  'pavement-road-bridge-walls-transition',
+  'pavement-road-bump',
+  'pavement-road-corner',
+  'pavement-road-corner-inner-round',
+  'pavement-road-corner-inner-square',
+  'pavement-road-corner-large',
+  'pavement-road-corner-large-open',
+  'pavement-road-crossing',
+  'pavement-road-end',
+  'pavement-road-end-round',
+  'pavement-road-hill',
+  'pavement-road-hill-low',
+  'pavement-road-hill-low-open',
+  'pavement-road-hill-open',
+  'pavement-road-hill-variant-a',
+  'pavement-road-hill-variant-b',
+  'pavement-road-hill-variant-c',
+  'pavement-road-junction',
+  'pavement-road-junction-small',
+  'pavement-road-low',
+  'pavement-road-low-bridge',
+  'pavement-road-low-corner',
+  'pavement-road-low-hill',
+  'pavement-road-low-transition',
+  'pavement-road-small',
+  'pavement-road-transition',
+  'pavement-road-wall-corner',
+  'pavement-road-wall-corner-inner',
+  'pavement-road-wall-corner-inner-round',
+  'pavement-road-wall-corner-round',
+  'pavement-road-wall-corner-smooth',
+  'pavement-road-wall-side',
+  'pavement-road-wall-transition',
+  'pavement-water-corner',
+  'pavement-water-side',
+  'pavement-waterfall',
+  'pavement-waterfall-edge',
+  'pillar-long',
+  'pillar-short',
+  'plant',
+  'platform',
+  'pumpkin',
+  'pumpkin_stage1',
+  'pumpkin_stage2',
+  'pumpkin_stage3',
+  'rail-bend',
+  'rail-corner',
+  'rail-corners',
+  'rail-crossing',
+  'rail-end',
+  'rail-hill',
+  'rail-junction',
+  'rail-junctions',
+  'rail-junctions-straight',
+  'rail-road',
+  'rail-road-center',
+  'rail-road-crossing',
+  'rail-road-offset',
+  'rail-road-side',
+  'rail-straight',
+  'rail-straight-junction',
+  'rocks',
+  'rocks-grey',
+  'rocks-grey-large',
+  'rocks-high',
+  'rocks-large',
+  'rocks-low',
+  'rocks-ramp',
+  'scarecrow',
+  'stones',
+  'target',
+  'tent',
+  'terrain-grass-block',
+  'terrain-grass-corner-a',
+  'terrain-grass-corner-b',
+  'terrain-grass-corner-c',
+  'tile_grass',
+  'tile_path',
+  'tile_soil_tilled',
+  'tree',
+  'tree-high',
+  'tree_apple',
+  'watering_can',
+  'wheelbarrow'
+];
+
+const pieceCache = {};
+const loader = new THREE.GLTFLoader();
+
+function loadPiece(name, callback) {
+  if (pieceCache[name]) { callback(pieceCache[name].clone()); return; }
+  loader.load(name + '.gltf', (gltf) => {
+    pieceCache[name] = gltf.scene;
+    callback(gltf.scene.clone());
+  }, null, (err) => console.warn('Falha ao carregar', name, err));
+}
+
+function spawnPiece(name, x, y, z, rotY) {
+  loadPiece(name, (mesh) => {
+    mesh.position.set(x, y, z);
+    if (rotY) mesh.rotation.y = rotY;
+    if (window.cena) cena.add(mesh);
+    else if (window.scene) scene.add(mesh);
+  });
+}
+
+window.BuildingPieces = {loadPiece, spawnPiece, list:BUILDING_PIECES};
+console.log('BuildingPieces:', BUILDING_PIECES.length, 'modelos registrados');
+
+// ===== CASAS MEDIEVAIS NAS 10 VILAS =====
+(function(){
+  const VILLAGES = [
+    {id:'v1', x:0, z:0},
+    {id:'v2', x:2048, z:0},
+    {id:'v3', x:-2048, z:0},
+    {id:'v4', x:0, z:-1500},
+    {id:'v5', x:0, z:1500},
+    {id:'v6', x:1200, z:-1200},
+    {id:'v7', x:-1200, z:-1200},
+    {id:'v8', x:1200, z:1200},
+    {id:'v9', x:-1200, z:1200},
+    {id:'v10', x:1800, z:800}
+  ];
+
+  function spawnHouse(cx, cz) {
+    if (!window.BuildingPieces) return;
+    const s = BuildingPieces.spawnPiece;
+    const y = 0;
+
+    // Base de pedra (chão)
+    s('Floor_WoodDark', cx, y, cz);
+    s('Floor_WoodDark', cx+2, y, cz);
+    s('Floor_WoodDark', cx, y, cz+2);
+    s('Floor_WoodDark', cx+2, y, cz+2);
+
+    // Paredes frontais (sul)
+    s('Wall_Plaster_Straight', cx, y, cz-1, 0);
+    s('Wall_Plaster_Door_Flat', cx+2, y, cz-1, 0);
+    s('Wall_Plaster_Straight', cx+4, y, cz-1, 0);
+
+    // Paredes laterais
+    s('Wall_Plaster_Straight_L', cx-1, y, cz, Math.PI/2);
+    s('Wall_Plaster_Straight', cx-1, y, cz+2, Math.PI/2);
+    s('Wall_Plaster_Straight_R', cx+5, y, cz, -Math.PI/2);
+    s('Wall_Plaster_Straight', cx+5, y, cz+2, -Math.PI/2);
+
+    // Paredes de fundo
+    s('Wall_Plaster_Straight', cx, y, cz+3, Math.PI);
+    s('Wall_Plaster_Straight', cx+2, y, cz+3, Math.PI);
+    s('Wall_Plaster_Straight', cx+4, y, cz+3, Math.PI);
+
+    // Janelas
+    s('Window_Wide_Flat1', cx+1, y+1.5, cz-1);
+    s('WindowShutters_Wide_Flat_Open', cx+1, y+1.5, cz-1.1);
+
+    // Escadas frontais
+    s('Stairs_Exterior_Straight', cx+1.5, y, cz-3, 0);
+
+    // Telhado
+    s('Roof_RoundTiles_4x4', cx+2, y+3, cz+1);
+    s('Roof_Front_Brick4', cx+2, y+3.5, cz-1);
+
+    // Beiral
+    s('Overhang_Plaster_Short', cx+1, y+2.8, cz-1.5);
+    s('Overhang_Plaster_Short', cx+3, y+2.8, cz-1.5);
+  }
+
+  // Spawna casas após carregar a cena
+  setTimeout(() => {
+    VILLAGES.forEach(v => spawnHouse(v.x + 8, v.z + 8));
+    console.log('Casas medievais spawnadas nas 10 vilas');
+  }, 3000);
+})();
+
+})();
+</script>
+
+<script>
+(function(){
+const CUSTOS = {
+  'Prop_Brick1':{madeira:1},
+  'Prop_Brick2':{madeira:1},
+  'Prop_Brick3':{madeira:1},
+  'Prop_Brick4':{madeira:1},
+  'Prop_Vine1':{madeira:1},
+  'Prop_Vine2':{madeira:1},
+  'Prop_Vine4':{madeira:1},
+  'Prop_Vine5':{madeira:1},
+  'Prop_Vine6':{madeira:1},
+  'Prop_Vine9':{madeira:1},
+  'chicken':{madeira:1},
+  'chicken_coop':{madeira:1},
+  'crate_pumpkin':{madeira:1},
+  'pumpkin':{madeira:1},
+  'pumpkin_stage1':{madeira:1},
+  'pumpkin_stage2':{madeira:1},
+  'pumpkin_stage3':{madeira:1},
+  'Prop_ExteriorBorder_Corner':{madeira:2},
+  'Prop_ExteriorBorder_Straight1':{madeira:2},
+  'Prop_ExteriorBorder_Straight2':{madeira:2},
+  'Prop_Support':{madeira:2},
+  'Prop_WoodenFence_Extension1':{madeira:2},
+  'Prop_WoodenFence_Extension2':{madeira:2},
+  'Prop_WoodenFence_Single':{madeira:2},
+  'bush_hydrangea':{madeira:2},
+  'fence':{madeira:2},
+  'fence_picket':{madeira:2},
+  'fence_picket_gate':{madeira:2},
+  'fence_picket_post':{madeira:2},
+  'plant':{madeira:2},
+  'tree':{madeira:2},
+  'tree-high':{madeira:2},
+  'tree_apple':{madeira:2},
+  'Floor_Brick':{madeira:3},
+  'Floor_RedBrick':{madeira:3},
+  'Floor_UnevenBrick':{madeira:3},
+  'Floor_WoodDark':{madeira:3},
+  'Floor_WoodDark_Half1':{madeira:3},
+  'Floor_WoodDark_Half2':{madeira:3},
+  'Floor_WoodDark_Half3':{madeira:3},
+  'Floor_WoodDark_OverhangCorner':{madeira:3},
+  'Floor_WoodDark_OverhangCorner2':{madeira:3},
+  'Floor_WoodLight':{madeira:3},
+  'Floor_WoodLight_OverhangCorner':{madeira:3},
+  'Floor_WoodLight_OverhangCorner2':{madeira:3},
+  'tile_grass':{madeira:3},
+  'tile_path':{madeira:3},
+  'tile_soil_tilled':{madeira:3},
+  'Balcony_Cross_Corner':{madeira:4},
+  'Balcony_Cross_Straight':{madeira:4},
+  'Balcony_Simple_Corner':{madeira:4},
+  'Balcony_Simple_Straight':{madeira:4},
+  'Corner_ExteriorWide_Brick':{madeira:4},
+  'Corner_ExteriorWide_Wood':{madeira:4},
+  'Corner_Exterior_Brick':{madeira:4},
+  'Corner_Exterior_TopDown':{madeira:4},
+  'Corner_Exterior_TopOnly':{madeira:4},
+  'Corner_Exterior_Wood':{madeira:4},
+  'Corner_Interior_Big':{madeira:4},
+  'Corner_Interior_Small':{madeira:4},
+  'DoorFrame_Flat_Brick':{madeira:4},
+  'DoorFrame_Flat_WoodDark':{madeira:4},
+  'DoorFrame_Round_Brick':{madeira:4},
+  'DoorFrame_Round_WoodDark':{madeira:4},
+  'HoleCover_90Angle':{madeira:4},
+  'HoleCover_90Half':{madeira:4},
+  'HoleCover_Straight':{madeira:4},
+  'HoleCover_StraightHalf':{madeira:4},
+  'Prop_Crate':{madeira:4},
+  'Prop_MetalFence_Ornament':{madeira:4},
+  'Prop_MetalFence_Simple':{madeira:4},
+  'bridge':{madeira:4},
+  'building-platform':{madeira:4},
+  'building-roof':{madeira:4},
+  'building-structure':{madeira:4},
+  'character-archer':{madeira:4},
+  'farmer_woman':{madeira:4},
+  'flag':{madeira:4},
+  'grass':{madeira:4},
+  'grass-river':{madeira:4},
+  'grass-river-crossing':{madeira:4},
+  'grass-river-end':{madeira:4},
+  'grass-river-end-round':{madeira:4},
+  'grass-river-hill':{madeira:4},
+  'grass-river-junction':{madeira:4},
+  'grass-river-junction-corner':{madeira:4},
+  'grass-river-junction-corners':{madeira:4},
+  'grass-river-low':{madeira:4},
+  'grass-river-low-bridge':{madeira:4},
+  'grass-river-low-corner':{madeira:4},
+  'grass-river-low-transition':{madeira:4},
+  'grass-river-split':{madeira:4},
+  'grass-river-water':{madeira:4},
+  'grass-road':{madeira:4},
+  'grass-road-bridge-walls':{madeira:4},
+  'grass-road-bridge-walls-transition':{madeira:4},
+  'grass-road-bump':{madeira:4},
+  'grass-road-corner':{madeira:4},
+  'grass-road-corner-inner-round':{madeira:4},
+  'grass-road-corner-inner-square':{madeira:4},
+  'grass-road-corner-large':{madeira:4},
+  'grass-road-corner-large-open':{madeira:4},
+  'grass-road-crossing':{madeira:4},
+  'grass-road-end':{madeira:4},
+  'grass-road-end-round':{madeira:4},
+  'grass-road-hill':{madeira:4},
+  'grass-road-hill-low':{madeira:4},
+  'grass-road-hill-low-open':{madeira:4},
+  'grass-road-hill-open':{madeira:4},
+  'grass-road-hill-variant-a':{madeira:4},
+  'grass-road-hill-variant-b':{madeira:4},
+  'grass-road-hill-variant-c':{madeira:4},
+  'grass-road-junction':{madeira:4},
+  'grass-road-junction-small':{madeira:4},
+  'grass-road-low':{madeira:4},
+  'grass-road-low-bridge':{madeira:4},
+  'grass-road-low-corner':{madeira:4},
+  'grass-road-low-hill':{madeira:4},
+  'grass-road-low-transition':{madeira:4},
+  'grass-road-open-corner':{madeira:4},
+  'grass-road-open-corner-round':{madeira:4},
+  'grass-road-open-junction':{madeira:4},
+  'grass-road-open-side':{madeira:4},
+  'grass-road-overhang':{madeira:4},
+  'grass-road-overhang-open':{madeira:4},
+  'grass-road-overhang-walls':{madeira:4},
+  'grass-road-parking-crossing':{madeira:4},
+  'grass-road-parking-junction':{madeira:4},
+  'grass-road-pedestrian':{madeira:4},
+  'grass-road-roundabout':{madeira:4},
+  'grass-road-roundabout-assembled':{madeira:4},
+  'grass-road-roundabout-corner':{madeira:4},
+  'grass-road-roundabout-exit':{madeira:4},
+  'grass-road-small':{madeira:4},
+  'grass-road-small-corner':{madeira:4},
+  'grass-road-small-crossing':{madeira:4},
+  'grass-road-small-end':{madeira:4},
+  'grass-road-small-end-round':{madeira:4},
+  'grass-road-small-junction':{madeira:4},
+  'grass-road-small-split':{madeira:4},
+  'grass-road-small-split-straight':{madeira:4},
+  'grass-road-transition':{madeira:4},
+  'grass-road-wall-corner':{madeira:4},
+  'grass-road-wall-corner-inner':{madeira:4},
+  'grass-road-wall-corner-inner-round':{madeira:4},
+  'grass-road-wall-corner-round':{madeira:4},
+  'grass-road-wall-corner-smooth':{madeira:4},
+  'grass-road-wall-side':{madeira:4},
+  'grass-road-wall-transition':{madeira:4},
+  'grass-water-corner':{madeira:4},
+  'grass-water-side':{madeira:4},
+  'grass-waterfall':{madeira:4},
+  'grass-waterfall-edge':{madeira:4},
+  'ladder':{madeira:4},
+  'market_stall_red':{madeira:4},
+  'patch-dirt':{madeira:4},
+  'patch-grass':{madeira:4},
+  'pavement-river':{madeira:4},
+  'pavement-river-bridge':{madeira:4},
+  'pavement-river-bridge-hill':{madeira:4},
+  'pavement-river-corner':{madeira:4},
+  'pavement-river-crossing':{madeira:4},
+  'pavement-river-end':{madeira:4},
+  'pavement-river-end-round':{madeira:4},
+  'pavement-river-hill':{madeira:4},
+  'pavement-river-junction':{madeira:4},
+  'pavement-river-junction-corner':{madeira:4},
+  'pavement-river-junction-corners':{madeira:4},
+  'pavement-river-low':{madeira:4},
+  'pavement-river-low-bridge':{madeira:4},
+  'pavement-river-low-corner':{madeira:4},
+  'pavement-river-low-transition':{madeira:4},
+  'pavement-river-split':{madeira:4},
+  'pavement-river-water':{madeira:4},
+  'pavement-road':{madeira:4},
+  'pavement-road-bridge-bridge-block':{madeira:4},
+  'pavement-road-bridge-bridge-overhang':{madeira:4},
+  'pavement-road-bridge-bridge-overhang-large':{madeira:4},
+  'pavement-road-bridge-walls':{madeira:4},
+  'pavement-road-bridge-walls-transition':{madeira:4},
+  'pavement-road-bump':{madeira:4},
+  'pavement-road-corner':{madeira:4},
+  'pavement-road-corner-inner-round':{madeira:4},
+  'pavement-road-corner-inner-square':{madeira:4},
+  'pavement-road-corner-large':{madeira:4},
+  'pavement-road-corner-large-open':{madeira:4},
+  'pavement-road-crossing':{madeira:4},
+  'pavement-road-end':{madeira:4},
+  'pavement-road-end-round':{madeira:4},
+  'pavement-road-hill':{madeira:4},
+  'pavement-road-hill-low':{madeira:4},
+  'pavement-road-hill-low-open':{madeira:4},
+  'pavement-road-hill-open':{madeira:4},
+  'pavement-road-hill-variant-a':{madeira:4},
+  'pavement-road-hill-variant-b':{madeira:4},
+  'pavement-road-hill-variant-c':{madeira:4},
+  'pavement-road-junction':{madeira:4},
+  'pavement-road-junction-small':{madeira:4},
+  'pavement-road-low':{madeira:4},
+  'pavement-road-low-bridge':{madeira:4},
+  'pavement-road-low-corner':{madeira:4},
+  'pavement-road-low-hill':{madeira:4},
+  'pavement-road-low-transition':{madeira:4},
+  'pavement-road-small':{madeira:4},
+  'pavement-road-transition':{madeira:4},
+  'pavement-road-wall-corner':{madeira:4},
+  'pavement-road-wall-corner-inner':{madeira:4},
+  'pavement-road-wall-corner-inner-round':{madeira:4},
+  'pavement-road-wall-corner-round':{madeira:4},
+  'pavement-road-wall-corner-smooth':{madeira:4},
+  'pavement-road-wall-side':{madeira:4},
+  'pavement-road-wall-transition':{madeira:4},
+  'pavement-water-corner':{madeira:4},
+  'pavement-water-side':{madeira:4},
+  'pavement-waterfall':{madeira:4},
+  'pavement-waterfall-edge':{madeira:4},
+  'pillar-long':{madeira:4},
+  'pillar-short':{madeira:4},
+  'platform':{madeira:4},
+  'rail-bend':{madeira:4},
+  'rail-corner':{madeira:4},
+  'rail-corners':{madeira:4},
+  'rail-crossing':{madeira:4},
+  'rail-end':{madeira:4},
+  'rail-hill':{madeira:4},
+  'rail-junction':{madeira:4},
+  'rail-junctions':{madeira:4},
+  'rail-junctions-straight':{madeira:4},
+  'rail-road':{madeira:4},
+  'rail-road-center':{madeira:4},
+  'rail-road-crossing':{madeira:4},
+  'rail-road-offset':{madeira:4},
+  'rail-road-side':{madeira:4},
+  'rail-straight':{madeira:4},
+  'rail-straight-junction':{madeira:4},
+  'rocks':{madeira:4},
+  'rocks-grey':{madeira:4},
+  'rocks-grey-large':{madeira:4},
+  'rocks-high':{madeira:4},
+  'rocks-large':{madeira:4},
+  'rocks-low':{madeira:4},
+  'rocks-ramp':{madeira:4},
+  'scarecrow':{madeira:4},
+  'stones':{madeira:4},
+  'target':{madeira:4},
+  'tent':{madeira:4},
+  'terrain-grass-block':{madeira:4},
+  'terrain-grass-corner-a':{madeira:4},
+  'terrain-grass-corner-b':{madeira:4},
+  'terrain-grass-corner-c':{madeira:4},
+  'watering_can':{madeira:4},
+  'wheelbarrow':{madeira:4},
+  'WindowShutters_Thin_Flat_Closed':{madeira:4,pedra:1},
+  'WindowShutters_Thin_Flat_Open':{madeira:4,pedra:1},
+  'WindowShutters_Thin_Round_Closed':{madeira:4,pedra:1},
+  'WindowShutters_Thin_Round_Open':{madeira:4,pedra:1},
+  'WindowShutters_Wide_Flat_Closed':{madeira:4,pedra:1},
+  'WindowShutters_Wide_Flat_Open':{madeira:4,pedra:1},
+  'WindowShutters_Wide_Round_Closed':{madeira:4,pedra:1},
+  'WindowShutters_Wide_Round_Open':{madeira:4,pedra:1},
+  'Window_Thin_Flat1':{madeira:4,pedra:1},
+  'Window_Thin_Round1':{madeira:4,pedra:1},
+  'Window_Wide_Flat1':{madeira:4,pedra:1},
+  'Window_Wide_Round1':{madeira:4,pedra:1},
+  'Prop_Chimney':{madeira:6},
+  'Prop_Chimney2':{madeira:6},
+  'Prop_Wagon':{madeira:6},
+  'Overhang_Plaster_Corner':{madeira:5,pedra:2},
+  'Overhang_Plaster_Corner_Front':{madeira:5,pedra:2},
+  'Overhang_Plaster_Long':{madeira:5,pedra:2},
+  'Overhang_Plaster_Short':{madeira:5,pedra:2},
+  'Overhang_Side_Plaster_Long_L':{madeira:5,pedra:2},
+  'Overhang_Side_Plaster_Long_R':{madeira:5,pedra:2},
+  'Overhang_Side_Plaster_Short_L':{madeira:5,pedra:2},
+  'Overhang_Side_Plaster_Short_R':{madeira:5,pedra:2},
+  'Overhang_Side_UnevenBrick_Long_L':{madeira:5,pedra:2},
+  'Overhang_Side_UnevenBrick_Long_R':{madeira:5,pedra:2},
+  'Overhang_Side_UnevenBrick_Short_L':{madeira:5,pedra:2},
+  'Overhang_Side_UnevenBrick_Short_R':{madeira:5,pedra:2},
+  'Overhang_UnevenBrick_Corner':{madeira:5,pedra:2},
+  'Overhang_UnevenBrick_Corner_Front':{madeira:5,pedra:2},
+  'Overhang_UnevenBrick_Long':{madeira:5,pedra:2},
+  'Overhang_UnevenBrick_Short':{madeira:5,pedra:2},
+  'Door_1_Flat':{madeira:8},
+  'Door_1_Round':{madeira:8},
+  'Door_2_Flat':{madeira:8},
+  'Door_2_Round':{madeira:8},
+  'Door_4_Flat':{madeira:8},
+  'Door_4_Round':{madeira:8},
+  'Door_8_Flat':{madeira:8},
+  'Door_8_Round':{madeira:8},
+  'HoleCover_90Stairs':{madeira:6,pedra:2},
+  'Stair_Interior_Rails':{madeira:6,pedra:2},
+  'Stair_Interior_Simple':{madeira:6,pedra:2},
+  'Stair_Interior_Solid':{madeira:6,pedra:2},
+  'Stair_Interior_SolidExtended':{madeira:6,pedra:2},
+  'Stairs_Exterior_NoFirstStep':{madeira:6,pedra:2},
+  'Stairs_Exterior_Platform':{madeira:6,pedra:2},
+  'Stairs_Exterior_Platform45':{madeira:6,pedra:2},
+  'Stairs_Exterior_Platform45Clean':{madeira:6,pedra:2},
+  'Stairs_Exterior_PlatformU':{madeira:6,pedra:2},
+  'Stairs_Exterior_SidePlatform':{madeira:6,pedra:2},
+  'Stairs_Exterior_Sides':{madeira:6,pedra:2},
+  'Stairs_Exterior_Sides45':{madeira:6,pedra:2},
+  'Stairs_Exterior_SidesU':{madeira:6,pedra:2},
+  'Stairs_Exterior_SingleSide':{madeira:6,pedra:2},
+  'Stairs_Exterior_SingleSideThick':{madeira:6,pedra:2},
+  'Stairs_Exterior_Straight':{madeira:6,pedra:2},
+  'Stairs_Exterior_Straight_Center':{madeira:6,pedra:2},
+  'Stairs_Exterior_Straight_L':{madeira:6,pedra:2},
+  'Stairs_Exterior_Straight_R':{madeira:6,pedra:2},
+  'Wall_Arch':{madeira:6,pedra:3},
+  'Wall_BottomCover':{madeira:6,pedra:3},
+  'Wall_Plaster_Door_Flat':{madeira:6,pedra:3},
+  'Wall_Plaster_Door_Round':{madeira:6,pedra:3},
+  'Wall_Plaster_Door_RoundInset':{madeira:6,pedra:3},
+  'Wall_Plaster_Straight':{madeira:6,pedra:3},
+  'Wall_Plaster_Straight_Base':{madeira:6,pedra:3},
+  'Wall_Plaster_Straight_L':{madeira:6,pedra:3},
+  'Wall_Plaster_Straight_R':{madeira:6,pedra:3},
+  'Wall_Plaster_Window_Thin_Round':{madeira:6,pedra:3},
+  'Wall_Plaster_Window_Wide_Flat':{madeira:6,pedra:3},
+  'Wall_Plaster_Window_Wide_Flat2':{madeira:6,pedra:3},
+  'Wall_Plaster_Window_Wide_Round':{madeira:6,pedra:3},
+  'Wall_Plaster_WoodGrid':{madeira:6,pedra:3},
+  'Wall_UnevenBrick_Door_Flat':{madeira:6,pedra:3},
+  'Wall_UnevenBrick_Door_Round':{madeira:6,pedra:3},
+  'Wall_UnevenBrick_Straight':{madeira:6,pedra:3},
+  'Wall_UnevenBrick_Window_Thin_Round':{madeira:6,pedra:3},
+  'Wall_UnevenBrick_Window_Wide_Flat':{madeira:6,pedra:3},
+  'Wall_UnevenBrick_Window_Wide_Round':{madeira:6,pedra:3},
+  'Overhang_RoofIncline_Plaster':{madeira:8,pedra:4},
+  'Overhang_RoofIncline_UnevenBricks':{madeira:8,pedra:4},
+  'Overhang_Roof_Plaster':{madeira:8,pedra:4},
+  'Overhang_Roof_UnevenBricks':{madeira:8,pedra:4},
+  'Roof_2x4_RoundTile':{madeira:8,pedra:4},
+  'Roof_Dormer_RoundTile':{madeira:8,pedra:4},
+  'Roof_FrontSupports':{madeira:8,pedra:4},
+  'Roof_Front_Brick2':{madeira:8,pedra:4},
+  'Roof_Front_Brick4':{madeira:8,pedra:4},
+  'Roof_Front_Brick4_Half_L':{madeira:8,pedra:4},
+  'Roof_Front_Brick4_Half_R':{madeira:8,pedra:4},
+  'Roof_Front_Brick6':{madeira:8,pedra:4},
+  'Roof_Front_Brick6_Half_L':{madeira:8,pedra:4},
+  'Roof_Front_Brick6_Half_R':{madeira:8,pedra:4},
+  'Roof_Front_Brick8':{madeira:8,pedra:4},
+  'Roof_Front_Brick8_Half_L':{madeira:8,pedra:4},
+  'Roof_Front_Brick8_Half_R':{madeira:8,pedra:4},
+  'Roof_Log':{madeira:8,pedra:4},
+  'Roof_Modular_RoundTiles':{madeira:8,pedra:4},
+  'Roof_RoundTile_2x1':{madeira:8,pedra:4},
+  'Roof_RoundTile_2x1_Long':{madeira:8,pedra:4},
+  'Roof_RoundTiles_4x4':{madeira:8,pedra:4},
+  'Roof_RoundTiles_4x6':{madeira:8,pedra:4},
+  'Roof_RoundTiles_4x8':{madeira:8,pedra:4},
+  'Roof_RoundTiles_6x10':{madeira:8,pedra:4},
+  'Roof_RoundTiles_6x12':{madeira:8,pedra:4},
+  'Roof_RoundTiles_6x14':{madeira:8,pedra:4},
+  'Roof_RoundTiles_6x4':{madeira:8,pedra:4},
+  'Roof_RoundTiles_6x6':{madeira:8,pedra:4},
+  'Roof_RoundTiles_6x8':{madeira:8,pedra:4},
+  'Roof_RoundTiles_8x10':{madeira:8,pedra:4},
+  'Roof_RoundTiles_8x12':{madeira:8,pedra:4},
+  'Roof_RoundTiles_8x14':{madeira:8,pedra:4},
+  'Roof_RoundTiles_8x8':{madeira:8,pedra:4},
+  'Roof_Support2':{madeira:8,pedra:4},
+  'Roof_Tower_RoundTiles':{madeira:8,pedra:4},
+  'Roof_Wooden_2x1':{madeira:8,pedra:4},
+  'Roof_Wooden_2x1_Center':{madeira:8,pedra:4},
+  'Roof_Wooden_2x1_Center_Mirror':{madeira:8,pedra:4},
+  'Roof_Wooden_2x1_Corner':{madeira:8,pedra:4},
+  'Roof_Wooden_2x1_L':{madeira:8,pedra:4},
+  'Roof_Wooden_2x1_Middle':{madeira:8,pedra:4},
+  'Roof_Wooden_2x1_R':{madeira:8,pedra:4},
+  'Window_Roof_Thin':{madeira:8,pedra:4},
+  'Window_Roof_Wide':{madeira:8,pedra:4}
+};
+
+function abrirMenuConstrucao(){
+  let menu = document.getElementById('menuConstrucao');
+  if(menu){menu.remove();return;}
+  menu = document.createElement('div');
+  menu.id = 'menuConstrucao';
+  menu.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:12px;padding:16px;max-height:70vh;overflow-y:auto;z-index:9999;box-shadow:0 4px 20px #0005;width:280px';
+  menu.innerHTML = '<h3 style="margin:0 0 10px">Construir</h3>';
+  Object.keys(CUSTOS).forEach(nome => {
+    const custo = CUSTOS[nome];
+    const custoTxt = Object.entries(custo).map(([k,v])=>v+' '+k).join(', ') || 'Gratis';
+    const item = document.createElement('div');
+    item.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px;margin:4px 0;border:1px solid #ddd;border-radius:8px;background:transparent;cursor:pointer';
+    const preview = document.createElement('div');
+    preview.style.cssText = 'width:60px;height:60px;background:transparent;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px';
+    preview.innerHTML = '📦';
+    preview.id = 'preview_'+nome;
+    const info = document.createElement('div');
+    info.innerHTML = '<b>'+nome.replace(/_/g,' ')+'</b><br><small style="color:#666">'+custoTxt+'</small>';
+    item.appendChild(preview);
+    item.appendChild(info);
+    item.onclick = () => {
+      if(window.BuildingPieces){
+        BuildingPieces.spawnPiece(nome, 0, 0, 0);
+        menu.remove();
+      }
+    };
+    menu.appendChild(item);
+    
+  });
+  const fechar = document.createElement('button');
+  fechar.textContent = 'Fechar';
+  fechar.style.cssText = 'margin-top:10px;padding:8px 16px;border:0;border-radius:8px;background:#eee;cursor:pointer';
+  fechar.onclick = () => menu.remove();
+  menu.appendChild(fechar);
+  document.body.appendChild(menu);
+}
+
+
+// Load 3D previews
+setTimeout(() => {
+  Object.keys(CUSTOS).forEach(nome => {
+    const previewEl = document.getElementById('preview_'+nome);
+    if(previewEl && window.BuildingPieces) {
+      BuildingPieces.loadPiece(nome, (model) => {
+        previewEl.innerHTML = '';
+        const canvas = document.createElement('canvas');
+        canvas.width = 60; canvas.height = 60;
+        canvas.style.cssText = 'background:transparent';
+        previewEl.appendChild(canvas);
+        const miniRenderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+        miniRenderer.setClearColor(0x000000, 0);
+        const miniScene = new THREE.Scene();
+        const miniCam = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+        miniCam.position.set(2, 2, 2);
+        miniCam.lookAt(0, 0, 0);
+        miniScene.add(new THREE.AmbientLight(0xffffff, 0.8));
+        const light = new THREE.DirectionalLight(0xffffff, 0.5);
+        light.position.set(5, 5, 5);
+        miniScene.add(light);
+        model.scale.set(0.5, 0.5, 0.5);
+        miniScene.add(model);
+        miniRenderer.render(miniScene, miniCam);
+      });
+    }
+  });
+}, 100);
+
+window.abrirMenuConstrucao = abrirMenuConstrucao;
+})();
+</script>
+
+</script>
+<script>
+setTimeout(()=>{
+  const btn = document.getElementById('btnBuild');
+  if(btn) btn.onclick = () => window.abrirMenuConstrucao && window.abrirMenuConstrucao();
+}, 2000);
 </script>
