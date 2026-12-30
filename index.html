@@ -4504,15 +4504,39 @@ const explorationLayer=(()=>{
       }
       makeCard('cards/color_green_5.png',tm[0]-0.35,tm[1]);
       makeCard('cards/color_purple_2.png',tm[0]+0.35,tm[1]);
-      const botGeo=new T.BoxGeometry(0.35,0.55,0.28);
-      const botMat=new T.MeshStandardMaterial({color:0x5a4a3a});
-      const bot=new T.Mesh(botGeo,botMat);
-      bot.position.set(tm[0],0.75,tm[1]-2.1);
-      bot.rotation.y=Math.PI;
-      window._unoRig.add(bot);
-      const head=new T.Mesh(new T.SphereGeometry(0.16,8,8),new T.MeshStandardMaterial({color:0xc4a882}));
-      head.position.set(tm[0],1.15,tm[1]-2.1);
-      window._unoRig.add(head);
+      // Bot melhorado
+      const botGroup=new T.Group();
+      botGroup.position.set(tm[0],0,tm[1]-2.1);
+      botGroup.rotation.y=Math.PI;
+      // Corpo
+      const body=new T.Mesh(new T.BoxGeometry(0.4,0.5,0.25),new T.MeshStandardMaterial({color:0x4a6fa5}));
+      body.position.y=0.7;
+      botGroup.add(body);
+      // Cabeça
+      const head=new T.Mesh(new T.SphereGeometry(0.18,12,12),new T.MeshStandardMaterial({color:0xe8c4a0}));
+      head.position.y=1.15;
+      botGroup.add(head);
+      // Olhos
+      const eyeMat=new T.MeshStandardMaterial({color:0x333333});
+      [-0.06,0.06].forEach(x=>{
+        const eye=new T.Mesh(new T.SphereGeometry(0.03,8,8),eyeMat);
+        eye.position.set(x,1.18,0.15);
+        botGroup.add(eye);
+      });
+      // Braços
+      [-0.28,0.28].forEach(x=>{
+        const arm=new T.Mesh(new T.BoxGeometry(0.1,0.35,0.1),new T.MeshStandardMaterial({color:0x4a6fa5}));
+        arm.position.set(x,0.65,0.1);
+        arm.rotation.x=-0.5;
+        botGroup.add(arm);
+      });
+      // Pernas
+      [-0.1,0.1].forEach(x=>{
+        const leg=new T.Mesh(new T.BoxGeometry(0.12,0.35,0.12),new T.MeshStandardMaterial({color:0x3d5a80}));
+        leg.position.set(x,0.2,0);
+        botGroup.add(leg);
+      });
+      window._unoRig.add(botGroup);
     }
   }else if(window._unoRig){
     mapa.remove(window._unoRig);
@@ -5009,7 +5033,11 @@ function criar(tipo,pos){if(!pos)return false;const g=new T.Group(),[x,z]=pos;g.
  if(tipo==='pedra')peca(g,rocha,'#8d9bab',0,.45,0);
  if(tipo==='fruta'){peca(g,copa,'#4f8f57',0,.55,0,.6);for(const[a,b]of[[-.5,.5],[.5,.4],[0,.7]])n.frutos.push(peca(g,bola,'#ff6f61',a,.8,b))}
  if(tipo==='pena')peca(g,bola,'#ffffff',0,.2,0,1.2).scale.set(.6,.4,2);
- cena.add(g);nos.push(n);return true}
+ cena.add(g);nos.push(n);
+ if(window.MiningSystem && (tipo==='arvore'||tipo==='pedra')){
+   MiningSystem.registerNode(g, tipo, x, z);
+ }
+ return true}
 
 function tirar(n){cena.remove(n.g);nos.splice(nos.indexOf(n),1)}
 const fila=[],caindo=[];
@@ -8777,12 +8805,12 @@ body.mapa.naMesa.jogo-puzzle #puzzleArea{display:block}
     
     board.innerHTML = state.board.map(t=>{
       const cls = t.double ? 'domino-tile double' : 'domino-tile';
-      return `<div class="${cls}"><img src="tile_${Math.min(t.a,t.b)}_${Math.max(t.a,t.b)}.png"></div>`;
+      return `<div class="${cls}"><img src="cards/tile_${Math.min(t.a,t.b)}_${Math.max(t.a,t.b)}.png"></div>`;
     }).join('') || '<span style="color:#aaa">Aguardando...</span>';
     
     hand.innerHTML = state.hand.map((t,i)=>{
       const cls = playableIdx.has(i) ? 'domino-tile playable' : 'domino-tile';
-      return `<div class="${cls}" data-idx="${i}"><img src="tile_${t.a}_${t.b}.png"></div>`;
+      return `<div class="${cls}" data-idx="${i}"><img src="cards/tile_${t.a}_${t.b}.png"></div>`;
     }).join('');
     
     hand.querySelectorAll('.domino-tile').forEach(el=>{
@@ -8866,5 +8894,271 @@ body.mapa.naMesa.jogo-puzzle #puzzleArea{display:block}
       state = null;
     }
   }).observe(document.body, {attributes:true, attributeFilter:['class']});
+})();
+</script>
+
+<script>
+/* ===== MINERAÇÃO ESTILO MINECRAFT ===== */
+(function(){
+if(!window.E1||!window.THREE)return;
+const T=THREE;
+
+const RECURSOS = {
+  arvore: {kind:'wood', tool:'machado', allowHand:true, hp:3, drop:'madeira', qty:3, respawn:30000},
+  pedra: {kind:'ore', tool:'picareta', allowHand:false, hp:4, drop:'pedra', qty:2, respawn:45000},
+  ferro: {kind:'ore', tool:'picareta', allowHand:false, hp:5, drop:'ferro', qty:1, respawn:60000},
+  ouro: {kind:'ore', tool:'picareta', allowHand:false, hp:6, drop:'ouro', qty:1, respawn:90000},
+  carvao: {kind:'ore', tool:'picareta', allowHand:false, hp:3, drop:'carvao', qty:2, respawn:30000}
+};
+
+const nodes = [];
+let lastHit = 0, lastMsg = 0;
+const COOLDOWN = 400, MAX_REACH = 4;
+
+function registerNode(mesh, tipo, x, z){
+  const cfg = RECURSOS[tipo] || RECURSOS.pedra;
+  const node = {
+    id: 'res_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    mesh, tipo, x, z,
+    hp: cfg.hp, maxHp: cfg.hp,
+    cfg, alive: true
+  };
+  mesh.userData.resourceId = node.id;
+  mesh.userData.resourceTipo = tipo;
+  mesh.traverse(c=>{if(c.isMesh)c.userData.resourceId=node.id});
+  nodes.push(node);
+  return node;
+}
+
+function findNode(obj){
+  while(obj){
+    if(obj.userData && obj.userData.resourceId){
+      return nodes.find(n=>n.id===obj.userData.resourceId && n.alive);
+    }
+    obj = obj.parent;
+  }
+  return null;
+}
+
+function getEquippedTool(){
+  if(window.FERR && FERR.ativo) return FERR.ativo;
+  if(E1.tem('picareta')>0) return 'picareta';
+  if(E1.tem('machado')>0) return 'machado';
+  return 'hand';
+}
+
+function canHit(node, tool){
+  if(!node || !node.alive) return {ok:false, msg:''};
+  const cfg = node.cfg;
+  if(tool === 'hand'){
+    if(!cfg.allowHand) return {ok:false, msg:'Use uma '+cfg.tool};
+    return {ok:true, dmg:1};
+  }
+  if(tool === cfg.tool || (cfg.kind==='wood' && tool==='machado') || (cfg.kind==='ore' && tool==='picareta')){
+    return {ok:true, dmg: tool.includes('ferro') ? 2 : 1};
+  }
+  if(cfg.kind==='ore' && tool!=='picareta') return {ok:false, msg:'Use uma picareta'};
+  if(cfg.kind==='wood' && tool!=='machado' && !cfg.allowHand) return {ok:false, msg:'Use um machado'};
+  return {ok:true, dmg:1};
+}
+
+function hitNode(node, playerPos){
+  const now = Date.now();
+  if(now - lastHit < COOLDOWN) return;
+  
+  const dist = Math.hypot(playerPos.x - node.x, playerPos.z - node.z);
+  if(dist > MAX_REACH) return;
+  
+  const tool = getEquippedTool();
+  const check = canHit(node, tool);
+  
+  if(!check.ok){
+    if(now - lastMsg > 2000){
+      diz(check.msg);
+      lastMsg = now;
+    }
+    return;
+  }
+  
+  lastHit = now;
+  node.hp -= check.dmg;
+  
+  // Visual feedback
+  if(node.mesh){
+    node.mesh.scale.setScalar(0.9);
+    setTimeout(()=>{if(node.mesh && node.alive) node.mesh.scale.setScalar(1)}, 100);
+  }
+  
+  // Sound
+  if(window.socialLayer && socialLayer.som) socialLayer.som('moeda');
+  
+  if(node.hp <= 0){
+    breakNode(node);
+  } else {
+    diz('Faltam '+node.hp+' golpes');
+  }
+}
+
+function breakNode(node){
+  node.alive = false;
+  const cfg = node.cfg;
+  
+  // Drop
+  E1.dar(cfg.drop, cfg.qty);
+  let msg = '+'+cfg.qty+' '+cfg.drop;
+  
+  // Bonus drops
+  if(node.tipo === 'pedra'){
+    if(Math.random() < 0.25){ E1.dar('carvao', 1); msg += ', +1 carvão'; }
+    if(Math.random() < 0.08){ E1.dar('ferro', 1); msg += ', +1 ferro'; }
+    if(Math.random() < 0.02){ E1.dar('ouro', 1); msg += ', +1 ouro'; }
+  }
+  
+  diz(msg);
+  
+  // Hide mesh
+  if(node.mesh){
+    node.mesh.visible = false;
+  }
+  
+  // Use tool durability
+  if(window.FERR && tool !== 'hand') FERR.usa(getEquippedTool());
+  
+  // Schedule respawn
+  setTimeout(()=>{
+    node.hp = node.maxHp;
+    node.alive = true;
+    if(node.mesh) node.mesh.visible = true;
+  }, cfg.respawn);
+}
+
+function diz(t){
+  const el = document.getElementById('toast') || document.getElementById('aviso');
+  if(el){ el.textContent = t; el.hidden = false; setTimeout(()=>el.hidden=true, 2000); }
+  else console.log('[Mineração]', t);
+}
+
+// Contextual button
+const btnMine = document.createElement('button');
+btnMine.id = 'btnMine';
+btnMine.style.cssText = 'position:fixed;z-index:5;right:max(14px,env(safe-area-inset-right));bottom:calc(200px + env(safe-area-inset-bottom,0px));padding:10px 14px;border:0;border-radius:14px;background:#fffaf2;font-weight:bold;display:none';
+document.body.appendChild(btnMine);
+
+let nearestNode = null;
+btnMine.onclick = ()=>{
+  if(nearestNode && window.eu) hitNode(nearestNode, {x:eu.x, z:eu.z});
+};
+
+// Update loop
+E1.aoQuadro.push((dt, jogador)=>{
+  if(!jogador || document.body.classList.contains('naMesa')){
+    btnMine.style.display = 'none';
+    return;
+  }
+  
+  nearestNode = null;
+  let minDist = MAX_REACH;
+  
+  for(const n of nodes){
+    if(!n.alive) continue;
+    const d = Math.hypot(jogador.x - n.x, jogador.z - n.z);
+    if(d < minDist){ minDist = d; nearestNode = n; }
+  }
+  
+  if(nearestNode){
+    const cfg = nearestNode.cfg;
+    btnMine.style.display = 'block';
+    btnMine.textContent = cfg.kind === 'wood' ? '🪓 Cortar' : '⛏️ Minerar';
+  } else {
+    btnMine.style.display = 'none';
+  }
+});
+
+// Raycast on click (for desktop)
+document.addEventListener('pointerdown', (e)=>{
+  if(document.body.classList.contains('naMesa')) return;
+  if(!window.cam2 || !window.mapa) return;
+  
+  const rect = document.getElementById('cena')?.getBoundingClientRect();
+  if(!rect) return;
+  
+  const mouse = new T.Vector2(
+    ((e.clientX - rect.left) / rect.width) * 2 - 1,
+    -((e.clientY - rect.top) / rect.height) * 2 + 1
+  );
+  
+  const raycaster = new T.Raycaster();
+  raycaster.setFromCamera(mouse, cam2);
+  const hits = raycaster.intersectObjects(mapa.children, true);
+  
+  for(const hit of hits){
+    const node = findNode(hit.object);
+    if(node && window.eu){
+      hitNode(node, {x:eu.x, z:eu.z});
+      break;
+    }
+  }
+});
+
+window.MiningSystem = {registerNode, hitNode, nodes, RECURSOS};
+console.log('MiningSystem pronto');
+})();
+</script>
+
+<script>
+/* ===== FAZENDA AUTOMÁTICA NA VILA SW ===== */
+(function(){
+if(!window.BuildingPieces || !window.THREE) return;
+const T = THREE;
+
+function spawnFarm(){
+  const v = VILLAGES.find(v => v.id === 'v9');
+  if(!v) return;
+  const cx = v.center.x, cz = v.center.z;
+  
+  // Farm layout around village center (offset to not overlap houses)
+  const farmX = cx + 25, farmZ = cz + 15;
+  
+  // Chicken coop
+  BuildingPieces.spawnPiece('chicken_coop', farmX, 0, farmZ);
+  
+  // Scarecrow
+  BuildingPieces.spawnPiece('scarecrow', farmX + 5, 0, farmZ + 3);
+  
+  // Fence around
+  const fenceSize = 12;
+  for(let i = -fenceSize; i <= fenceSize; i += 2){
+    if(Math.abs(i) > 1){ // leave gate opening
+      BuildingPieces.spawnPiece('fence_picket', farmX + i, 0, farmZ - fenceSize);
+      BuildingPieces.spawnPiece('fence_picket', farmX + i, 0, farmZ + fenceSize);
+    }
+    BuildingPieces.spawnPiece('fence_picket', farmX - fenceSize, 0, farmZ + i);
+    BuildingPieces.spawnPiece('fence_picket', farmX + fenceSize, 0, farmZ + i);
+  }
+  
+  // Gate
+  BuildingPieces.spawnPiece('fence_picket_gate', farmX, 0, farmZ - fenceSize);
+  
+  // Pumpkins
+  for(let i = 0; i < 6; i++){
+    const px = farmX - 4 + (i % 3) * 3;
+    const pz = farmZ + 2 + Math.floor(i / 3) * 3;
+    BuildingPieces.spawnPiece('pumpkin_stage' + (1 + i % 3), px, 0, pz);
+  }
+  
+  // Market stall
+  BuildingPieces.spawnPiece('market_stall_red', farmX + 8, 0, farmZ - 5);
+  
+  // Wheelbarrow
+  BuildingPieces.spawnPiece('wheelbarrow', farmX - 6, 0, farmZ + 2);
+  
+  // Apple tree
+  BuildingPieces.spawnPiece('tree_apple', farmX + 3, 0, farmZ + 8);
+  
+  console.log('Fazenda spawnada em Vila SW');
+}
+
+// Wait for BuildingPieces to be ready
+setTimeout(spawnFarm, 3000);
 })();
 </script>
