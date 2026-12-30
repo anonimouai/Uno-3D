@@ -8153,24 +8153,12 @@ console.log('BuildingPieces:', BUILDING_PIECES.length, 'modelos registrados');
 
   // Spawna casas após carregar a cena
   setTimeout(() => {
-    // Progressive spawn based on distance
-  const spawned = new Set();
-  function checkSpawn(){
-    if(!window.eu) return;
-    VILLAGES.forEach(v => {
-      if(spawned.has(v.id)) return;
-      const d = Math.hypot(eu.x - v.x, eu.z - v.z);
-      if(d < 100){ // Spawn when within 100 units
-        spawned.add(v.id);
-        setTimeout(() => spawnHouse(v.x + 8, v.z + 8), 500);
-        console.log('Casa spawnada em', v.id);
-      }
-    });
-  }
-  // Check every 2 seconds
-  setInterval(checkSpawn, 2000);
-  // Initial check after 3s
-  setTimeout(checkSpawn, 3000);
+    // Simple spawn - only 1 house near start
+  setTimeout(() => {
+    if(window.BuildingPieces){
+      try{ spawnHouse(8, 8); console.log('Casa inicial spawnada'); }catch(e){ console.warn(e); }
+    }
+  }, 5000);
     console.log('Casas medievais spawnadas nas 10 vilas');
   }, 3000);
 })();
@@ -9177,19 +9165,11 @@ function spawnFarm(){
 }
 
 // Wait for BuildingPieces to be ready
-// Progressive farm spawn
-let farmSpawned = false;
-function checkFarmSpawn(){
-  if(farmSpawned || !window.eu) return;
-  const v = VILLAGES.find(v => v.id === 'v9');
-  if(!v) return;
-  const d = Math.hypot(eu.x - v.center.x, eu.z - v.center.z);
-  if(d < 150){
-    farmSpawned = true;
-    try{ spawnFarm(); console.log('Fazenda spawnada'); }catch(e){ console.warn('Farm spawn failed', e); }
+// Farm spawn with delay
+setTimeout(()=>{
+  if(window.BuildingPieces){
+    try{ spawnFarm(); console.log('Fazenda spawnada'); }catch(e){ console.warn('Farm failed', e); }
   }
-}
-setInterval(checkFarmSpawn, 3000);
-setTimeout(checkFarmSpawn, 5000);
+}, 8000);
 })();
 </script>
