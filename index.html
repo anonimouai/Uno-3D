@@ -8161,7 +8161,8 @@ console.log('BuildingPieces:', BUILDING_PIECES.length, 'modelos registrados');
   }
 
   // Progressive house spawn - one piece every 3s to avoid freeze
-  setTimeout(() => {
+  // DISABLED FOR DEBUG
+  /* setTimeout(() => {
     if(window.BuildingPieces){
       const queue = [
         ['Floor_WoodDark', 8, 0, 8],
@@ -8179,7 +8180,7 @@ console.log('BuildingPieces:', BUILDING_PIECES.length, 'modelos registrados');
       spawnNext();
       console.log('Casa progressiva iniciada');
     }
-  }, 10000);
+  }, 10000); */
 })();
 
 })();
@@ -9184,7 +9185,8 @@ function spawnFarm(){
 }
 
 // Progressive farm spawn - one piece every 4s
-setTimeout(()=>{
+// DISABLED FOR DEBUG
+/* setTimeout(()=>{
   if(window.BuildingPieces){
     const farmQueue = [
       ['chicken_coop', -1175, 0, 1215],
@@ -9203,7 +9205,7 @@ setTimeout(()=>{
     };
     spawnNext();
   }
-}, 15000);
+}, 15000); */
 })();
 </script>
 
@@ -9218,3 +9220,107 @@ body.chat-open #btnMis, body.chat-open #btnConst, body.chat-open #btnVender, bod
   display: none !important;
 }
 </style>
+
+<script>
+// Watchdog: restart render if freeze detected
+(function(){
+  let lastFrame = Date.now();
+  let restarts = 0;
+  setInterval(()=>{
+    const now = Date.now();
+    if(now - lastFrame > 2000 && restarts < 3){
+      restarts++;
+      console.warn('Freeze detected, restarting render');
+      try{
+        if(window.explorationLayer && window.explorationLayer.render){
+          requestAnimationFrame(t => {
+            try{ window.explorationLayer.render(t); }catch(e){}
+          });
+        }
+      }catch(e){}
+    }
+    lastFrame = now;
+  }, 1000);
+  
+  // Hook into RAF to update lastFrame
+  const origRAF = window.requestAnimationFrame;
+  window.requestAnimationFrame = function(cb){
+    return origRAF.call(window, function(t){
+      lastFrame = Date.now();
+      try{ cb(t); }catch(e){ console.error('RAF error:', e); }
+    });
+  };
+})();
+</script>
+
+<script>
+window.onerror = function(msg, url, line, col, err){
+  console.error('Error:', msg, 'at', line);
+  return false;
+};
+window.addEventListener('unhandledrejection', e => {
+  console.error('Promise error:', e.reason);
+});
+</script>
+
+<script>
+// Heartbeat + loop isolation
+(function(){
+  let frames = 0;
+  let lastCheck = Date.now();
+  
+  // Count frames
+  const origRAF = window.requestAnimationFrame;
+  window.requestAnimationFrame = function(cb){
+    return origRAF.call(window, function(t){
+      frames++;
+      try{ cb(t); }catch(e){ console.error('Frame error:', e.message); }
+    });
+  };
+  
+  // Check every 2s if frames are advancing
+  setInterval(()=>{
+    const now = Date.now();
+    const elapsed = (now - lastCheck) / 1000;
+    const fps = Math.round(frames / elapsed);
+    console.log('FPS:', fps);
+    if(fps < 5 && elapsed > 1){
+      console.warn('Low FPS detected, attempting recovery');
+    }
+    frames = 0;
+    lastCheck = now;
+  }, 2000);
+})();
+</script>
+
+<script>
+// Visual FPS indicator
+(function(){
+  const div = document.createElement('div');
+  div.id = 'fps';
+  div.style.cssText = 'position:fixed;top:4px;left:4px;z-index:99999;background:#000a;color:#0f0;font:bold 14px monospace;padding:2px 6px;border-radius:4px';
+  div.textContent = 'FPS: --';
+  document.body.appendChild(div);
+  
+  let frames = 0;
+  let lastCheck = Date.now();
+  
+  const origRAF = window.requestAnimationFrame;
+  window.requestAnimationFrame = function(cb){
+    return origRAF.call(window, function(t){
+      frames++;
+      try{ cb(t); }catch(e){}
+    });
+  };
+  
+  setInterval(()=>{
+    const now = Date.now();
+    const elapsed = (now - lastCheck) / 1000;
+    const fps = Math.round(frames / elapsed);
+    div.textContent = 'FPS: ' + fps;
+    div.style.color = fps < 10 ? '#f00' : '#0f0';
+    frames = 0;
+    lastCheck = now;
+  }, 1000);
+})();
+</script>
