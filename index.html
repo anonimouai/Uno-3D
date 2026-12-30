@@ -4250,8 +4250,12 @@ if(ren){ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=0.92
 function fauna(pai,jogador){const cubo=new T.BoxGeometry(1,1,1),mats={},mat=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
  const caixa=(g,c,x,y,z,a,b,d)=>{const o=new T.Mesh(cubo,mat(c));o.position.set(x,y,z);o.scale.set(a,b,d);g.add(o);return o};
  // largura, altura do corpo, comprimento, perna, cabeça, velocidade, cores
- const TIPOS={cavalo:[.8,.8,1.8,.9,.6,2.2,['#a8714a','#f1e6d6','#5b4438']],urso:[1.3,1.1,1.8,.55,.9,1.2,['#7a5540','#4a3a33']],cachorro:[.45,.45,.85,.35,.45,2.6,['#d9a066','#f4efe6','#4d4038']],gato:[.35,.32,.65,.22,.36,2,['#f0a04b','#8f8f99','#2f2b33']]};
- const cria=(t,cor)=>{const g=new T.Group(),[w,h,c,p,k]=TIPOS[t];caixa(g,cor,0,p+h/2,0,w,h,c);const cy=p+h+k*(t==='cavalo'?.6:.1),cz=c/2+k*.3;
+ const TIPOS={cavalo:[.8,.8,1.8,.9,.6,2.2,['#a8714a','#f1e6d6','#5b4438']],urso:[1.3,1.1,1.8,.55,.9,1.2,['#7a5540','#4a3a33']],cachorro:[.45,.45,.85,.35,.45,2.6,['#d9a066','#f4efe6','#4d4038']],gato:[.35,.32,.65,.22,.36,2,['#f0a04b','#8f8f99','#2f2b33']],lobo:[.6,.7,1.2,.4,.5,2.4,['#6b6b6b','#4a4a4a','#3a3a3a']]};
+let wolfModel=null;
+new THREE.GLTFLoader().load('wolf.glb',(gltf)=>{wolfModel=gltf.scene;wolfModel.scale.set(.8,.8,.8);console.log('Wolf carregado')},null,(e)=>console.warn('Wolf falhou',e));
+ const cria=(t,cor)=>{
+  if(t==='lobo'&&wolfModel){const g=wolfModel.clone();g.scale.set(.8,.8,.8);return g}
+  const g=new T.Group(),[w,h,c,p,k]=TIPOS[t];caixa(g,cor,0,p+h/2,0,w,h,c);const cy=p+h+k*(t==='cavalo'?.6:.1),cz=c/2+k*.3;
   caixa(g,cor,0,cy,cz,k*.8,k*.8,k);caixa(g,'#2b2630',0,cy,cz+k/2,k*.35,k*.25,.06);
   for(const x of[-.3,.3]){caixa(g,cor,x*k,cy+k*.52,cz-k*.2,k*.2,k*(t==='urso'?.2:.35),k*.15);caixa(g,'#1d1a20',x*k,cy+k*.12,cz+k/2+.02,.07,.07,.04)}
   if(t==='cavalo'){caixa(g,cor,0,p+h+.25,c/2-.1,.3,.8,.35);caixa(g,'#3d2c24',0,p+h+.45,c/2-.28,.12,.9,.2)}
@@ -4259,7 +4263,7 @@ function fauna(pai,jogador){const cubo=new T.BoxGeometry(1,1,1),mats={},mat=c=>m
   g.pernas=[-1,1].flatMap(x=>[-1,1].map(z=>caixa(g,cor,x*w*.33,p/2,z*c*.36,w*.22,p,w*.22)));return g};
  const livreBicho=(x,z)=>!bloqueio(x,z)&&!OBST.some(o=>x>o[0]-.8&&x<o[1]+.8&&z>o[2]-.8&&z<o[3]+.8);
  const lista=[],novo=(t,i)=>{const a={t,g:cria(t,TIPOS[t][6][i%TIPOS[t][6].length]),dir:Math.random()*7,ate:0,fome:3,dono:false,posto:false};pai.add(a.g);lista.push(a);return a};
- ['cavalo','cavalo','cavalo','urso','urso','cachorro','cachorro','gato','gato'].forEach(novo);
+ ['cavalo','cavalo','cavalo','urso','urso','cachorro','cachorro','gato','gato','lobo','lobo'].forEach(novo);
  let salvos={};try{salvos=JSON.parse(localStorage.bichos)||{}}catch(e){}
  for(const t in salvos){const a=lista.find(a=>a.t===t&&!a.dono);if(a){a.dono=true;a.modo='livre';a.posto=true;a.raio=6+Math.random()*6}}
  const aves=[...Array(10)].map((_,i)=>{const g=new T.Group(),c=['#fffaf2','#7ba7c9','#e58f7b'][i%3];caixa(g,c,0,0,0,.25,.2,.6);caixa(g,'#ffb52e',0,0,.36,.1,.08,.15);g.asas=[-1,1].map(l=>caixa(g,c,l*.45,0,0,.7,.05,.3));pai.add(g);return g});
@@ -4662,7 +4666,7 @@ gaveta.append(topoChat,$('chat'),$('falar'));document.body.append(gaveta,bolha);
 let aberto=false;const pintaChat=mostraChat;
 function selo(){if(aberto)lido[cpre]=Date.now();const n=aberto?0:falas.filter(f=>!f.id.endsWith(pid)&&f.t>(lido[cpre]||0)).length;bolha.textContent=n?'💬 '+n:'💬'}
 mostraChat=()=>{pintaChat();selo()};
-alterna=function(v){aberto=v;gaveta.style.display=v?'flex':'none';if(v)mostraChat();else selo()}
+alterna=function(v){aberto=v;gaveta.style.display=v?'flex':'none';document.body.classList.toggle('chat-open',v);if(v)mostraChat();else selo()}
 bolha.onclick=()=>alterna(!aberto);fechaChat.onclick=()=>alterna(false);
 let audio=null,ultima=0;document.addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}});
 function bip(f){if(!audio||socialLayer.mudo)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.12)}
@@ -7577,6 +7581,21 @@ console.log('VillageSystem: 10 vilas, 30 mesas, 10 chats');
 <style>
 #chatFilters{display:flex;gap:4px;padding:4px;background:#0003;border-radius:8px;margin-bottom:4px}
 #chatFilters select{font-size:11px;padding:2px 4px;border-radius:4px;border:0;background:#fff}
+
+/* Esconde ícones quando chat aberto */
+body.chat-open #btnMis,
+body.chat-open #btnConst,
+body.chat-open #btnVender,
+body.chat-open #bemo,
+body.chat-open #bmapa,
+body.chat-open button[textContent="📝"],
+body.chat-open button[textContent="🏗️"],
+body.chat-open button[textContent="🪶"],
+body.chat-open button[textContent="😃"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 </style>
 <script>
 (function(){
@@ -8021,10 +8040,16 @@ const loader = new THREE.GLTFLoader();
 
 function loadPiece(name, callback) {
   if (pieceCache[name]) { callback(pieceCache[name].clone()); return; }
-  loader.load(name + '.gltf', (gltf) => {
-    pieceCache[name] = gltf.scene;
-    callback(gltf.scene.clone());
-  }, null, (err) => console.warn('Falha ao carregar', name, err));
+  const paths = [name + '.gltf', '../attachments/' + name + '.gltf', 'models/' + name + '.gltf'];
+  let i = 0;
+  function tryNext() {
+    if (i >= paths.length) { console.warn('Falha ao carregar', name); return; }
+    loader.load(paths[i++], (gltf) => {
+      pieceCache[name] = gltf.scene;
+      callback(gltf.scene.clone());
+    }, null, tryNext);
+  }
+  tryNext();
 }
 
 function spawnPiece(name, x, y, z, rotY) {
@@ -8565,4 +8590,281 @@ setTimeout(()=>{
   const btn = document.getElementById('btnBuild');
   if(btn) btn.onclick = () => window.abrirMenuConstrucao && window.abrirMenuConstrucao();
 }, 2000);
+</script>
+
+
+
+<style>
+#gameMode{position:fixed;z-index:8;top:calc(env(safe-area-inset-top,0px)+50px);left:50%;transform:translateX(-50%);display:none;gap:6px;background:#0006;padding:6px 10px;border-radius:20px}
+body.mapa.naMesa #gameMode{display:flex}
+#gameMode button{width:40px;height:40px;border:0;border-radius:10px;background:#fff;font-size:20px;cursor:pointer}
+#gameMode button.ativo{background:#ffd45c;box-shadow:0 0 0 2px #e0a100}
+#dominoArea,#puzzleArea{position:fixed;z-index:6;left:50%;bottom:80px;transform:translateX(-50%);display:none;background:#1a3a2aee;padding:10px;border-radius:16px;max-width:95vw}
+body.mapa.naMesa.jogo-domino #dominoArea{display:block}
+body.mapa.naMesa.jogo-puzzle #puzzleArea{display:block}
+.domino-tile{width:44px;height:80px;background:#f8f8ff;border:2px solid #aaa;border-radius:5px;display:inline-block;margin:3px;cursor:pointer;vertical-align:middle}
+.domino-tile img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.domino-tile.playable{border-color:#69b95a;box-shadow:0 0 6px #69b95a}
+.domino-tile.double{transform:rotate(90deg);margin:12px 3px}
+.domino-hand{display:flex;flex-wrap:wrap;justify-content:center;padding:6px;background:#0a2a1a;border-radius:10px;min-height:90px}
+.domino-board{min-height:100px;background:#0d4a2a;border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:6px}
+.domino-info{color:#fff;font-size:13px;text-align:center;margin-bottom:4px}
+</style>
+<div id="gameMode">
+  <button data-jogo="uno" title="UNO">🃏</button>
+  <button data-jogo="ludo" title="Ludo">🎲</button>
+  <button data-jogo="domino" title="Dominó">🁢</button>
+  <button data-jogo="puzzle" title="Quebra-cabeça">🧩</button>
+</div>
+<div id="dominoArea">
+  <div class="domino-info" id="dominoInfo">Dominó · Sua vez</div>
+  <div class="domino-board" id="dominoBoard"></div>
+  <div class="domino-hand" id="dominoHand"></div>
+  <div style="text-align:center;margin-top:6px">
+    <button id="dominoDraw" style="padding:6px 14px;border:0;border-radius:8px;background:#4fb3d9;color:#fff;margin-right:6px">Comprar</button>
+    <button id="dominoPass" style="padding:6px 14px;border:0;border-radius:8px;background:#e0a100;color:#fff">Passar</button>
+  </div>
+</div>
+<div id="puzzleArea">
+  <div style="color:#fff;text-align:center;margin-bottom:8px">🧩 Quebra-cabeça</div>
+  <div id="puzzleContent" style="background:#fff;padding:12px;border-radius:12px;text-align:center;min-height:120px"></div>
+</div>
+<script>
+(function(){
+  // ===== DOMINO ENGINE =====
+  const ALL_TILES = [];
+  for(let a=0;a<=6;a++) for(let b=a;b<=6;b++) ALL_TILES.push({a,b,id:a+'-'+b});
+  
+  function shuffle(arr, seed){
+    let s = seed || Date.now();
+    const rand = ()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff};
+    for(let i=arr.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+    return arr;
+  }
+  
+  let state = null;
+  
+  function newGame(){
+    const deck = shuffle(ALL_TILES.map(t=>({...t})), Date.now());
+    state = {
+      hand: deck.splice(0,7),
+      botHand: deck.splice(0,7),
+      boneyard: deck,
+      board: [],
+      leftEnd: null,
+      rightEnd: null,
+      turn: 'player',
+      scores: {player:0, bot:0},
+      seq: 0,
+      blocked: 0
+    };
+    // Find starting tile (highest double or highest)
+    const start = state.hand.find(t=>t.a===t.b) || state.hand.reduce((m,t)=>t.a+t.b>(m.a+m.b)?t:m);
+    playTile(start, 'player', 'right');
+    state.turn = 'bot';
+    setTimeout(botTurn, 800);
+    render();
+  }
+  
+  function canPlay(tile, end){
+    if(!state.board.length) return true;
+    const val = end === 'left' ? state.leftEnd : state.rightEnd;
+    return tile.a === val || tile.b === val;
+  }
+  
+  function getPlayable(hand){
+    if(!state.board.length) return hand.map((t,i)=>({tile:t,idx:i,end:'right'}));
+    const plays = [];
+    hand.forEach((t,i)=>{
+      if(canPlay(t,'left')) plays.push({tile:t,idx:i,end:'left'});
+      if(canPlay(t,'right') && state.leftEnd !== state.rightEnd) plays.push({tile:t,idx:i,end:'right'});
+    });
+    return plays;
+  }
+  
+  function playTile(tile, who, end){
+    const hand = who === 'player' ? state.hand : state.botHand;
+    const idx = hand.indexOf(tile);
+    if(idx >= 0) hand.splice(idx, 1);
+    
+    let oriented = {...tile};
+    if(state.board.length){
+      const matchVal = end === 'left' ? state.leftEnd : state.rightEnd;
+      if(end === 'left'){
+        if(tile.b === matchVal) oriented = {a:tile.b, b:tile.a};
+        state.leftEnd = oriented.a;
+      } else {
+        if(tile.a === matchVal) oriented = {a:tile.b, b:tile.a};
+        state.rightEnd = oriented.b;
+      }
+    } else {
+      state.leftEnd = tile.a;
+      state.rightEnd = tile.b;
+    }
+    oriented.who = who;
+    oriented.double = oriented.a === oriented.b;
+    
+    if(end === 'left') state.board.unshift(oriented);
+    else state.board.push(oriented);
+    
+    state.seq++;
+    if(!hand.length){
+      const loser = who === 'player' ? state.botHand : state.hand;
+      const pts = loser.reduce((s,t)=>s+t.a+t.b, 0);
+      state.scores[who] += pts;
+      setInfo(who === 'player' ? 'Você ganhou! +'+pts : 'Bot ganhou! +'+pts);
+      setTimeout(newGame, 2000);
+      return;
+    }
+    state.turn = who === 'player' ? 'bot' : 'player';
+    state.blocked = 0;
+  }
+  
+  function draw(who){
+    if(!state.boneyard.length) return null;
+    const tile = state.boneyard.pop();
+    if(who === 'player') state.hand.push(tile);
+    else state.botHand.push(tile);
+    return tile;
+  }
+  
+  function pass(who){
+    state.blocked++;
+    state.turn = who === 'player' ? 'bot' : 'player';
+    if(state.blocked >= 2){
+      // Blocked game
+      const pSum = state.hand.reduce((s,t)=>s+t.a+t.b,0);
+      const bSum = state.botHand.reduce((s,t)=>s+t.a+t.b,0);
+      const winner = pSum <= bSum ? 'player' : 'bot';
+      const pts = Math.abs(pSum - bSum);
+      state.scores[winner] += pts;
+      setInfo('Trancado! '+(winner==='player'?'Você':'Bot')+' ganhou +'+pts);
+      setTimeout(newGame, 2000);
+    }
+  }
+  
+  function botTurn(){
+    if(!state || state.turn !== 'bot') return;
+    const plays = getPlayable(state.botHand);
+    if(plays.length){
+      // Prefer doubles, then highest
+      plays.sort((a,b)=>(b.tile.a===b.tile.b?10:0)+(b.tile.a+b.tile.b) - ((a.tile.a===a.tile.b?10:0)+(a.tile.a+a.tile.b)));
+      playTile(plays[0].tile, 'bot', plays[0].end);
+    } else if(state.boneyard.length){
+      draw('bot');
+      setTimeout(botTurn, 400);
+      return;
+    } else {
+      pass('bot');
+    }
+    render();
+    if(state.turn === 'bot') setTimeout(botTurn, 600);
+  }
+  
+  function setInfo(msg){
+    const el = document.getElementById('dominoInfo');
+    if(el) el.textContent = msg;
+  }
+  
+  function render(){
+    if(!state) return;
+    const board = document.getElementById('dominoBoard');
+    const hand = document.getElementById('dominoHand');
+    if(!board || !hand) return;
+    
+    const playable = state.turn === 'player' ? getPlayable(state.hand) : [];
+    const playableIdx = new Set(playable.map(p=>p.idx));
+    
+    board.innerHTML = state.board.map(t=>{
+      const cls = t.double ? 'domino-tile double' : 'domino-tile';
+      return `<div class="${cls}"><img src="tile_${Math.min(t.a,t.b)}_${Math.max(t.a,t.b)}.png"></div>`;
+    }).join('') || '<span style="color:#aaa">Aguardando...</span>';
+    
+    hand.innerHTML = state.hand.map((t,i)=>{
+      const cls = playableIdx.has(i) ? 'domino-tile playable' : 'domino-tile';
+      return `<div class="${cls}" data-idx="${i}"><img src="tile_${t.a}_${t.b}.png"></div>`;
+    }).join('');
+    
+    hand.querySelectorAll('.domino-tile').forEach(el=>{
+      el.onclick = ()=>{
+        if(state.turn !== 'player') return;
+        const idx = +el.dataset.idx;
+        const tile = state.hand[idx];
+        const plays = getPlayable(state.hand).filter(p=>p.idx===idx);
+        if(!plays.length) return;
+        playTile(tile, 'player', plays[0].end);
+        render();
+        if(state.turn === 'bot') setTimeout(botTurn, 600);
+      };
+    });
+    
+    setInfo(state.turn === 'player' ? 'Sua vez · Monte: '+state.boneyard.length : 'Bot pensando... · Monte: '+state.boneyard.length);
+  }
+  
+  document.getElementById('dominoDraw')?.addEventListener('click', ()=>{
+    if(!state || state.turn !== 'player') return;
+    if(!state.boneyard.length){ pass('player'); render(); setTimeout(botTurn, 600); return; }
+    draw('player');
+    render();
+  });
+  
+  document.getElementById('dominoPass')?.addEventListener('click', ()=>{
+    if(!state || state.turn !== 'player') return;
+    if(getPlayable(state.hand).length) return;
+    pass('player');
+    render();
+    setTimeout(botTurn, 600);
+  });
+  
+  // Puzzle
+  const puzzles = [
+    {q:'Qual animal faz miau?', opts:['🐕','🐈','🐄','🐑'], a:1},
+    {q:'2 + 2 = ?', opts:['3','4','5','6'], a:1},
+    {q:'Cor do céu?', opts:['🔴','🟢','🔵','🟡'], a:2},
+    {q:'Quantas patas tem um gato?', opts:['2','4','6','8'], a:1},
+    {q:'O que a galinha bota?', opts:['🥛','🥚','🧀','🍞'], a:1},
+    {q:'Qual é maior?', opts:['🐭','🐘','🐜','🐛'], a:1}
+  ];
+  
+  function startPuzzle(){
+    const p = puzzles[Math.floor(Math.random()*puzzles.length)];
+    const c = document.getElementById('puzzleContent');
+    if(!c) return;
+    c.innerHTML = `<div style="font-size:18px;margin-bottom:10px">${p.q}</div>` + 
+      p.opts.map((o,i)=>`<button onclick="window.respP(${i},${p.a})" style="margin:4px;padding:10px 16px;font-size:22px;border:0;border-radius:8px;background:#f0f0f0">${o}</button>`).join('');
+  }
+  window.respP = (i,a)=>{
+    const c = document.getElementById('puzzleContent');
+    c.innerHTML = i===a ? '🎉 Acertou!<br><button onclick="window.startP()" style="margin-top:8px;padding:6px 12px;border:0;border-radius:8px;background:#69b95a;color:#fff">Próximo</button>' : '❌ Errou<br><button onclick="window.startP()" style="margin-top:8px;padding:6px 12px;border:0;border-radius:8px;background:#e8584f;color:#fff">Tentar</button>';
+  };
+  window.startP = startPuzzle;
+  
+  // Game mode switcher
+  document.querySelectorAll('#gameMode button').forEach(btn=>{
+    btn.onclick = ()=>{
+      const jogo = btn.dataset.jogo;
+      document.body.classList.remove('jogo-uno','jogo-ludo','jogo-domino','jogo-puzzle');
+      document.body.classList.add('jogo-'+jogo);
+      document.querySelectorAll('#gameMode button').forEach(b=>b.classList.remove('ativo'));
+      btn.classList.add('ativo');
+      if(jogo==='domino' && !state) newGame();
+      else if(jogo==='domino') render();
+      if(jogo==='puzzle') startPuzzle();
+    };
+  });
+  
+  // Auto-activate UNO when sitting
+  new MutationObserver(()=>{
+    const naMesa = document.body.classList.contains('naMesa');
+    const hasJogo = document.body.classList.contains('jogo-uno') || document.body.classList.contains('jogo-domino') || document.body.classList.contains('jogo-puzzle') || document.body.classList.contains('jogo-ludo');
+    if(naMesa && !hasJogo){
+      document.body.classList.add('jogo-uno');
+      document.querySelector('#gameMode button[data-jogo="uno"]')?.classList.add('ativo');
+    }
+    if(!naMesa){
+      document.body.classList.remove('jogo-uno','jogo-ludo','jogo-domino','jogo-puzzle');
+      state = null;
+    }
+  }).observe(document.body, {attributes:true, attributeFilter:['class']});
+})();
 </script>
