@@ -113,6 +113,15 @@ body.mapa.naMesa #bSentar, body.mapa.naMesa #aviso { display: none !important; }
 </style>
 <div id="cena"></div>
 <div id="info" aria-live="polite">Conectando…</div>
+<script>
+setTimeout(()=>{
+  const info=document.getElementById('info');
+  if(info && info.textContent.includes('Conectando')){
+    info.textContent='Modo offline · toque para jogar';
+    info.onclick=()=>{info.style.display='none'};
+  }
+},8000);
+</script>
 <div class="barra" id="acoes"></div>
 <div id="mao"></div>
 <div id="chat"></div>
@@ -8151,16 +8160,26 @@ console.log('BuildingPieces:', BUILDING_PIECES.length, 'modelos registrados');
     s('Overhang_Plaster_Short', cx+3, y+2.8, cz-1.5);
   }
 
-  // Spawna casas após carregar a cena
-  setTimeout(() => {
-    // Simple spawn - only 1 house near start
+  // Progressive house spawn - one piece every 3s to avoid freeze
   setTimeout(() => {
     if(window.BuildingPieces){
-      try{ spawnHouse(8, 8); console.log('Casa inicial spawnada'); }catch(e){ console.warn(e); }
+      const queue = [
+        ['Floor_WoodDark', 8, 0, 8],
+        ['Floor_WoodDark', 10, 0, 8],
+        ['Wall_Plaster_Straight', 8, 0, 7],
+        ['Wall_Plaster_Door_Flat', 10, 0, 7]
+      ];
+      let i = 0;
+      const spawnNext = () => {
+        if(i >= queue.length) return;
+        const [name, x, y, z] = queue[i++];
+        try{ BuildingPieces.spawnPiece(name, x, y, z); }catch(e){}
+        setTimeout(spawnNext, 3000);
+      };
+      spawnNext();
+      console.log('Casa progressiva iniciada');
     }
-  }, 5000);
-    console.log('Casas medievais spawnadas nas 10 vilas');
-  }, 3000);
+  }, 10000);
 })();
 
 })();
@@ -9164,12 +9183,38 @@ function spawnFarm(){
   console.log('Fazenda spawnada em Vila SW');
 }
 
-// Wait for BuildingPieces to be ready
-// Farm spawn with delay
+// Progressive farm spawn - one piece every 4s
 setTimeout(()=>{
   if(window.BuildingPieces){
-    try{ spawnFarm(); console.log('Fazenda spawnada'); }catch(e){ console.warn('Farm failed', e); }
+    const farmQueue = [
+      ['chicken_coop', -1175, 0, 1215],
+      ['scarecrow', -1170, 0, 1218],
+      ['fence_picket', -1185, 0, 1205],
+      ['fence_picket', -1165, 0, 1205],
+      ['pumpkin_stage1', -1178, 0, 1212],
+      ['market_stall_red', -1167, 0, 1210]
+    ];
+    let i = 0;
+    const spawnNext = () => {
+      if(i >= farmQueue.length){ console.log('Fazenda completa'); return; }
+      const [name, x, y, z] = farmQueue[i++];
+      try{ BuildingPieces.spawnPiece(name, x, y, z); }catch(e){}
+      setTimeout(spawnNext, 4000);
+    };
+    spawnNext();
   }
-}, 8000);
+}, 15000);
 })();
 </script>
+
+<style>
+/* Touch fix for top HUD buttons */
+#top-right-hud, #top-right-hud button, .hud-btn, #bmapa, #btnMis, #btnConst, #btnVender, #bemo {
+  pointer-events: auto !important;
+  touch-action: manipulation;
+  z-index: 10001;
+}
+body.chat-open #btnMis, body.chat-open #btnConst, body.chat-open #btnVender, body.chat-open #bemo, body.chat-open #bmapa {
+  display: none !important;
+}
+</style>
