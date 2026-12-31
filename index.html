@@ -145,8 +145,33 @@ window.CONSTRUCOES_EMB={
     [1,0,2.5,0,6.6,1.6,4.8,'#c0604f'],
     [0,0,0,-2.4,1.6,.1,.8,'#9aa0ad']
   ],
-  fazenda
+  fazenda,
+  // p[8] (opcional) = peça reserva: some quando os modelos listados carregarem
+  casa_medieval:[
+    [0,0,0,0,6.2,.14,6.2,'#8a8078'],
+    [0,0,.1,0,5.8,2.9,5.8,'#e8dcc0'],
+    [0,0,2.82,2.92,6,.18,.12,'#6b4a32'],[0,0,2.82,-2.92,6,.18,.12,'#6b4a32'],[0,2.92,2.82,0,.12,.18,6,'#6b4a32'],[0,-2.92,2.82,0,.12,.18,6,'#6b4a32'],
+    [0,-1.9,1.05,2.93,1.1,1.1,.08,'#6b4a32'],[0,-1.9,1.15,2.96,.9,.9,.08,'#8fc4de'],
+    [0,1.9,1.05,2.93,1.1,1.1,.08,'#6b4a32'],[0,1.9,1.15,2.96,.9,.9,.08,'#8fc4de'],
+    [0,2.93,1.05,0,.08,1.1,1.1,'#6b4a32'],[0,2.96,1.15,0,.08,.9,.9,'#8fc4de'],
+    [0,-2.93,1.05,0,.08,1.1,1.1,'#6b4a32'],[0,-2.96,1.15,0,.08,.9,.9,'#8fc4de'],
+    [1,0,3,0,7.2,4.4,6.8,'#b4574a','Roof_RoundTiles_6x6,Roof_Front_Brick6'],
+    [0,0,.1,2.95,1.1,2.2,.1,'#6b4a32','Door_1_Round,DoorFrame_Round_WoodDark'],
+    [0,1.9,4.2,-1.2,.8,3,.8,'#8f8880','Prop_Chimney'],
+    // reserva de área dos acessórios (entra no teste da zona segura)
+    [0,5.3,0,0,2.2,0,4.4,'#8db977'],[0,0,0,4.8,7.4,0,.3,'#8db977']
+  ]
 };
+// modelos de models/ por planta: [nome, x, y, z, giroY]
+window.CONSTRUCOES_MODELOS={casa_medieval:[
+  ['Roof_RoundTiles_6x6',0,3,0,0],['Roof_Front_Brick6',0,3,3,0],['Roof_Front_Brick6',0,3,-3,Math.PI],
+  ['DoorFrame_Round_WoodDark',0,0,2.96,0],['Door_1_Round',-.51,0,3.02,0],
+  ['Corner_Exterior_Wood',-2.95,0,2.95,0],['Corner_Exterior_Wood',2.95,0,2.95,0],['Corner_Exterior_Wood',-2.95,0,-2.95,0],['Corner_Exterior_Wood',2.95,0,-2.95,0],
+  ['Prop_Chimney',1.9,4.4,-1.2,0],
+  ['Prop_Crate',-3.7,0,2.2,0],['Prop_Crate',-3.8,0,.9,.4],
+  ['Prop_Wagon',5.3,0,1.4,0],
+  ['Prop_WoodenFence_Single',-2.6,0,4.8,0],['Prop_WoodenFence_Single',2.6,0,4.8,0]
+]};
 
 const vivos=new Map();let geos=null,mat=null;
 function telhado(){ // prisma 1x1x1 com a base em y=0
@@ -170,28 +195,103 @@ function invadeZona(partes,x,z){
 window.removerConstrucao=chave=>{
   const g=vivos.get(chave);if(!g)return false;
   if(g.parent)g.parent.remove(g);
-  g.children.forEach(m=>m.dispose&&m.dispose()); // libera os buffers das instâncias
+  g.traverse(m=>m.isInstancedMesh&&m.dispose()); // libera só as instâncias; geometrias em cache ficam
   g.clear();vivos.delete(chave);return true;
 };
 window.limparConstrucoes=()=>{
   [...vivos.keys()].forEach(window.removerConstrucao);
   if(geos){geos.forEach(g=>g.dispose());mat.dispose();geos=mat=null}
+  limparModelos();
 };
+
+/* ---- modelos glTF de models/ (leitor leve: ignora as texturas que faltam no repo) ---- */
+const BASES=['models/','https://raw.githubusercontent.com/anonimouai/Uno-3D/91ae460b0671668d4c5b3fced4a080d2e8285c97/models/'];
+const CORES={MI_WoodTrim:'#7a5238',MI_WoodTrim_Wear:'#8a6444',MI_Plaster:'#eee3cf',MI_RoundTiles:'#b4574a',MI_Brick:'#a86a55',MI_RockTrim:'#8f8880',MI_WindowGlass:'#8fc4de'};
+const TEXTURAS={MI_Plaster:'T_Plaster_BaseColor.png',MI_RoundTiles:'T_RoundTiles_BaseColor.png',MI_Brick:'T_Brick_BaseColor.png',MI_RockTrim:'T_RockTrim_BaseColor.png'};
+let cache=new Map(),mats=new Map(),fila=[],serie=0,rodando=false,baseOk=0;
+function xhr(url,tipo){return new Promise((ok,erro)=>{const r=new XMLHttpRequest();r.open('GET',url);r.responseType=tipo;r.timeout=8000;
+  r.onload=()=>(r.status===200||r.status===0)&&r.response&&(r.response.byteLength||r.response.size)?ok(r.response):erro(new Error(r.status+' '+url));
+  r.onerror=r.ontimeout=()=>erro(new Error('falha '+url));r.send()})}
+async function baixa(arq,tipo){let falha;for(let k=0;k<BASES.length;k++){const b=(baseOk+k)%BASES.length;try{const d=await xhr(BASES[b]+encodeURI(arq),tipo);baseOk=b;return d}catch(e){falha=e}}throw falha}
+function material(nome,dupla){
+  const chave=nome+dupla;let m=mats.get(chave);if(m)return m;
+  m=new THREE.MeshLambertMaterial({color:CORES[nome]||'#b0a090',side:dupla?THREE.DoubleSide:THREE.FrontSide});mats.set(chave,m);
+  const arq=TEXTURAS[nome],minha=serie;
+  if(arq)baixa(arq,'blob').then(blob=>{const url=URL.createObjectURL(blob),img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(url);if(minha!==serie)return;
+      const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(img,0,0,256,256); // 2048→256: poupa RAM da GPU
+      const t=new THREE.CanvasTexture(c);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;m.map=t;m.color.set('#ffffff');m.needsUpdate=true};
+    img.onerror=()=>URL.revokeObjectURL(url);img.src=url}).catch(()=>{});
+  return m;
+}
+async function leModelo(nome){
+  const minha=serie,J=JSON.parse(new TextDecoder().decode(await baixa(nome+'.gltf','arraybuffer')));
+  const bin=await baixa(J.buffers[0].uri,'arraybuffer');
+  if(minha!==serie)return null;
+  const attr=i=>{const a=J.accessors[i],w=J.bufferViews[a.bufferView],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],
+      [tam,fn,Tipo]={5121:[1,'getUint8',Uint8Array],5123:[2,'getUint16',Uint16Array],5125:[4,'getUint32',Uint32Array],5126:[4,'getFloat32',Float32Array]}[a.componentType],
+      passo=w.byteStride||tam*n,ini=(w.byteOffset||0)+(a.byteOffset||0),v=new DataView(bin),r=new Tipo(a.count*n);
+    for(let k=0;k<a.count;k++)for(let c=0;c<n;c++)r[k*n+c]=v[fn](ini+k*passo+c*tam,true);
+    return new THREE.BufferAttribute(r,n,!!a.normalized)};
+  const partes=[],anda=(i,pai)=>{const d=J.nodes[i],m=new THREE.Matrix4();
+    if(d.matrix)m.fromArray(d.matrix);else m.compose(new THREE.Vector3().fromArray(d.translation||[0,0,0]),new THREE.Quaternion().fromArray(d.rotation||[0,0,0,1]),new THREE.Vector3().fromArray(d.scale||[1,1,1]));
+    m.premultiply(pai);
+    if(d.mesh!==undefined)for(const p of J.meshes[d.mesh].primitives){const g=new THREE.BufferGeometry();
+      g.setAttribute('position',attr(p.attributes.POSITION));
+      if(p.attributes.NORMAL!==undefined)g.setAttribute('normal',attr(p.attributes.NORMAL));else g.computeVertexNormals();
+      if(p.attributes.TEXCOORD_0!==undefined)g.setAttribute('uv',attr(p.attributes.TEXCOORD_0));
+      if(p.indices!==undefined)g.setIndex(attr(p.indices));
+      g.applyMatrix4(m);const mt=(J.materials||[])[p.material]||{};
+      partes.push([g,material(mt.name,!!mt.doubleSided)])}
+    (d.children||[]).forEach(c=>anda(c,m))};
+  J.scenes[J.scene||0].nodes.forEach(i=>anda(i,new THREE.Matrix4()));
+  return partes;
+}
+function carregaModelo(nome){let p=cache.get(nome);if(!p){p=leModelo(nome).catch(e=>{console.warn('modelo',nome,e.message);return null});cache.set(nome,p)}return p}
+// no máximo 1 peça por frame; um arquivo novo por vez
+function proximo(){
+  if(rodando||!fila.length)return;rodando=true;
+  const t=fila.shift(),minha=serie;
+  if(vivos.get(t.chave)!==t.grupo){rodando=false;return proximo()}
+  carregaModelo(t.peca[0]).then(partes=>requestAnimationFrame(()=>{
+    if(minha!==serie)return;rodando=false;
+    if(partes&&vivos.get(t.chave)===t.grupo){
+      const[nome,x,y,z,giro]=t.peca,o=new THREE.Group();o.position.set(x,y,z);o.rotation.y=giro;
+      for(const[g,m]of partes)o.add(new THREE.Mesh(g,m));
+      t.grupo.add(o);t.prontos[nome]=(t.prontos[nome]||0)+1;
+      for(const r of[...t.grupo.children])if(r.userData.reserva&&r.userData.reserva.split(',').every(n=>t.prontos[n]===t.total[n])){r.dispose();t.grupo.remove(r)}
+    }
+    proximo();
+  }));
+}
+function pedeModelos(id,chave,grupo){
+  const lista=window.CONSTRUCOES_MODELOS[id];if(!lista)return;
+  const total={},prontos={};lista.forEach(p=>total[p[0]]=(total[p[0]]||0)+1);
+  lista.forEach(peca=>fila.push({peca,chave,grupo,total,prontos}));proximo();
+}
+function limparModelos(){
+  serie++;fila=[];rodando=false;
+  cache.forEach(p=>p.then(l=>l&&l.forEach(([g])=>g.dispose())));cache=new Map();
+  mats.forEach(m=>{m.map&&m.map.dispose();m.dispose()});mats=new Map();
+}
 // devolve o Group criado ou null. A mesma chave substitui a construção anterior.
-window.montarConstrucao=(id,x,z,cena,chave=id+'@'+x+','+z)=>{
+// x,z = posição no mundo; origem = posição do pai (chunk), quando o pai não é a cena.
+window.montarConstrucao=(id,x,z,cena,chave=id+'@'+x+','+z,origem=[0,0])=>{
   const partes=window.CONSTRUCOES_EMB[id];
-  if(!window.THREE||!partes||!cena||cena.isScene!==true||!Number.isFinite(x)||!Number.isFinite(z)||invadeZona(partes,x,z))return null;
+  if(!window.THREE||!partes||!cena||cena.isObject3D!==true||!Number.isFinite(x)||!Number.isFinite(z)||invadeZona(partes,x,z))return null;
   prepara();window.removerConstrucao(chave);
   const grupo=new THREE.Group(),obj=new THREE.Object3D(),cor=new THREE.Color();
-  grupo.name=chave;grupo.position.set(x,0,z);
+  grupo.name=chave;grupo.position.set(x-origem[0],0,z-origem[1]);
   geos.forEach((geo,forma)=>{
-    const lista=partes.filter(p=>p[0]===forma);if(!lista.length)return;
+    const porReserva=new Map();partes.forEach(p=>{if(p[0]!==forma)return;const r=p[8]||'';porReserva.has(r)||porReserva.set(r,[]);porReserva.get(r).push(p)});
+    porReserva.forEach((lista,reserva)=>{
     const im=new THREE.InstancedMesh(geo,mat,lista.length);
     lista.forEach((p,i)=>{obj.position.set(p[1],p[2],p[3]);obj.scale.set(p[4],p[5],p[6]);obj.updateMatrix();im.setMatrixAt(i,obj.matrix);im.setColorAt(i,cor.set(p[7]))});
     im.frustumCulled=false; // r128 culla pela geometria unitária, não pelas instâncias
-    grupo.add(im);
+    im.userData.reserva=reserva;grupo.add(im);
+    });
   });
-  cena.add(grupo);vivos.set(chave,grupo);return grupo;
+  cena.add(grupo);vivos.set(chave,grupo);pedeModelos(id,chave,grupo);return grupo;
 };
 })();
 </script>
@@ -4290,7 +4390,7 @@ function parque(pai,jogador){const lam=c=>new T.MeshLambertMaterial({color:c}),c
    if(i===0)muro(x,z+c/2,.3,c);if(!abertos.has(a+'-'+(a+1)))muro(x+c,z+c/2,.3,c);
    if(j===0&&i>0)muro(x+c/2,z,c,.3);if(j===H-1||!abertos.has(a+'-'+(a+W)))muro(x+c/2,z+c,c,.3)}
   premio=[x0+(fim%W+.5)*c,z0+((fim/W|0)+.5)*c]}
- const livreAqui=(x,z)=>!(Math.abs(x)<23&&Math.abs(z)<20)&&Math.abs(Math.abs(z)-50)>3&&Math.abs(Math.abs(x)-40)>3&&!(x>-32&&x<-23)&&!(x>2&&x<36&&z>19&&z<48);
+ const livreAqui=(x,z)=>!(Math.abs(x)<23&&Math.abs(z)<20)&&!(Math.abs(x-14)<9&&Math.abs(z+34)<9)&&Math.abs(Math.abs(z)-50)>3&&Math.abs(Math.abs(x)-40)>3&&!(x>-32&&x<-23)&&!(x>2&&x<36&&z>19&&z<48);
  const sorteia=n=>{const l=[];while(l.length<n){const x=-45+rnd()*90,z=-57+rnd()*114;if(livreAqui(x,z))l.push([x,z])}return l};
  const arv=sorteia(190),tronco=new T.InstancedMesh(new T.CylinderGeometry(.4,.5,4.4,8),lam('#a9825f'),arv.length),copa=new T.InstancedMesh(new T.SphereGeometry(2.2,10,8),lam('#8fd083'),arv.length),mt=new T.Matrix4(),pos=new T.Vector3(),scl=new T.Vector3(),quat=new T.Quaternion();
  arv.forEach(([x,z],i)=>{const h=1.8+((i*17)%50)/100;pos.set(x,2.2*h,z);scl.set(1,h,1);mt.compose(pos,quat,scl);tronco.setMatrixAt(i,mt);pos.set(x,5.0*h,z);scl.set(h,h,h);mt.compose(pos,quat,scl);copa.setMatrixAt(i,mt);solido(x-.55,x+.55,z-.55,z+.55)});tronco.frustumCulled=copa.frustumCulled=false;pai.add(tronco,copa);
@@ -4361,13 +4461,16 @@ function cria(cx,cz){const r=rng(SEED+cx*31+cz*977),g=new THREE.Group(),listas={
  const escolhe=a=>a[r()*a.length|0],solido=(x,z,a,b=a)=>{if(!noCentro(x,z))solidos.push([x,z,a/2,b/2])};
  poe('bloco',ox,-.56,oz,CH,1,CH,(cx+cz)%2?'#8db977':'#90bc79');
  const vila=VILAS.includes(cx)&&VILAS.includes(cz);
+ // 1 casa medieval por vila: fora do raio 22 e longe da trilha (na praça central, área livre ao sul)
+ const casaMed=!vila?null:(ox===0&&oz===0)?[14,-34]:[[-18,-30],[18,-30],[-30,-18],[30,-18],[0,-34],[-22,30],[22,30]].map(([a,b])=>[ox+a,oz+b]).find(([a,b])=>trilha(a,b)>9)||null;
+ const pertoCasa=(x,z,d)=>casaMed&&Math.hypot(x-casaMed[0],z-casaMed[1])<d;
  for(let t=-CH/2;t<CH/2;t+=2){
   for(const[x,z]of[[ox+t,oz+curva(ox+t)],[ox+curva(oz+t),oz+t]]){if(Math.abs(x-ox)>CH/2||Math.abs(z-oz)>CH/2)continue;
    poe('disco',x,.02+r()*.01,z,4,.04,4,'#d9bd94');if(r()<.5)poe('bloco',Math.floor(x+r()*2)-.5,.08,Math.floor(z+r()*2)-.5,.8,.08,.8,'#cfcbc4')}}
  const lotes=[];
  for(let lin=4;lin<GH-12;lin+=22)for(let col=4;col<GW-12;col+=22){
   const[x,z]=mundo(cx,cz,col+(r()*3|0)*2,lin+(r()*3|0)*2,8);
-  if(r()<(vila?.2:.9)||Math.hypot(x-ox,z-oz)<28||trilha(x,z)<9||Math.abs(x)>MEIO-12||Math.abs(z)>MEIO-12)continue;
+  if(r()<(vila?.2:.9)||Math.hypot(x-ox,z-oz)<28||trilha(x,z)<9||pertoCasa(x,z,14)||Math.abs(x)>MEIO-12||Math.abs(z)>MEIO-12)continue;
   lotes.push([x,z]);const alt=r()<.35?2:1,parede=escolhe(['#f3d9c0','#e8d0e4','#d4e4f0','#f6e7b8']);
   for(let a=0;a<alt;a++)for(const dx of[-2,2])for(const dz of[-2,2])poe('bloco',x+dx,1.6+a*3,z+dz,3.95,3,3.95,parede);
   poe('telhado',x,alt*3+2,z,10,3.6,10,escolhe(['#d98f86','#9bb7d4','#b9a2cf','#a8c99a']));
@@ -4382,7 +4485,7 @@ function cria(cx,cz){const r=rng(SEED+cx*31+cz*977),g=new THREE.Group(),listas={
   poe('disco',ox,1,oz,7,2,7,'#b9b4ab');poe('bloco',ox,8,oz,2,12,2,'#e9d2b5');poe('telhado',ox,16,oz,5,4,5,cor);poe('pedra',ox,19.5,oz,2.4,2.4,2.4,'#ffd98a',0,1);solido(ox,oz,7)}
  for(let x=ox-CH/2+4;x<ox+CH/2;x+=7)for(let z=oz-CH/2+4;z<oz+CH/2;z+=7){
   const px=x+r()*5-2.5,pz=z+r()*5-2.5,borda=Math.max(Math.abs(px),Math.abs(pz))>MEIO-30,praca=vila?Math.hypot(px-ox,pz-oz):1e9;
-  if(trilha(px,pz)<4.5||praca<24||lotes.some(l=>Math.hypot(px-l[0],pz-l[1])<11))continue;
+  if(trilha(px,pz)<4.5||praca<24||pertoCasa(px,pz,11)||lotes.some(l=>Math.hypot(px-l[0],pz-l[1])<11))continue;
   if(!borda&&r()<(celula(px,pz)?.65:.2))continue;
   if(r()<.07){const e=1+r()*2;poe('pedra',px,e*.3,pz,e,e*.7,e,'#b9bcc2',r()*6);solido(px,pz,e*.8);continue}
   const e=(borda?1:.55)+r()*.45,cor=escolhe(['#86c79a','#9fd39b','#77b896','#b7d98f','#f0bfcb']);
@@ -4391,8 +4494,13 @@ function cria(cx,cz){const r=rng(SEED+cx*31+cz*977),g=new THREE.Group(),listas={
  for(const k in listas){const l=listas[k],im=new THREE.InstancedMesh(G[k.slice(0,-1)],k.endsWith('1')?luz:mat,l.length);
   l.forEach(([x,y,z,sx,sy,sz,cor,rot],i)=>{m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.y=rot;m.updateMatrix();im.setMatrixAt(i,m.matrix);im.setColorAt(i,c.set(cor))});
   im.frustumCulled=false;g.add(im)}
- cena.add(g);return{g,solidos,ox,oz}}
-function descarrega(q,k){cena.remove(q.g);q.g.children.forEach(o=>o.dispose());chunks.delete(k)}
+ let casa=null;
+ if(casaMed){casa='casa_med@'+cx+','+cz;const[hx,hz]=casaMed;
+  try{if(!window.montarConstrucao('casa_medieval',hx,hz,g,casa,[ox,oz]))casa=null}catch(e){console.warn('casa medieval',e);casa=null}
+  // colisão (não prende o jogador se ele já estiver em cima do lugar)
+  if(casa&&!(Math.abs(P.x-hx)<4&&Math.abs(P.z-hz)<4))solidos.push([hx,hz,3.2,3.2],[hx+5.3,hz,1,2.2])}
+ cena.add(g);return{g,solidos,ox,oz,casa}}
+function descarrega(q,k){if(q.casa)window.removerConstrucao(q.casa);cena.remove(q.g);q.g.children.forEach(o=>o.dispose());chunks.delete(k)}
 function atualiza(){const[ax,az]=chunkDe(P.x,P.z);for(let cx=Math.max(0,ax-1);cx<=Math.min(N-1,ax+1);cx++)for(let cz=Math.max(0,az-1);cz<=Math.min(N-1,az+1);cz++){
   const d=Math.hypot(Math.max(0,Math.abs(P.x-centro(cx))-CH/2),Math.max(0,Math.abs(P.z-centro(cz))-CH/2)),k=cx+','+cz,q=chunks.get(k);
   if(d<VER&&!q)chunks.set(k,cria(cx,cz));
