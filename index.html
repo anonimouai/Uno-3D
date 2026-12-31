@@ -113,6 +113,12 @@ body.mapa.naMesa #bSentar, body.mapa.naMesa #aviso { display: none !important; }
 </style>
 <div id="cena"></div>
 <div id="info" aria-live="polite">Conectando…</div>
+<script>/* localStorage seguro: se o WebView/preview bloquear, usa memória (não persiste) */
+(function(){try{window.localStorage.getItem('_');return}catch(e){}
+ const d=Object.create(null),api={getItem:k=>k in d?d[k]:null,setItem:(k,v)=>{d[k]=String(v)},removeItem:k=>{delete d[k]},clear:()=>{for(const k in d)delete d[k]},key:i=>Object.keys(d)[i]??null};
+ const mem=new Proxy(d,{get:(_,k)=>k==='length'?Object.keys(d).length:k in api?api[k]:d[k],set:(_,k,v)=>{d[k]=String(v);return true}});
+ try{Object.defineProperty(window,'localStorage',{value:mem,configurable:true})}catch(e){console.warn('localStorage fallback falhou',e)}
+})();</script>
 <script>
 setTimeout(()=>{
   const info=document.getElementById('info');
@@ -167,7 +173,7 @@ body.mapa.naMesa #btnMachado{display:none!important}body.mapa #hotDiv,body.mapa 
 #top-right-hud{position:fixed;top:calc(env(safe-area-inset-top,0px)+8px);right:calc(env(safe-area-inset-right,0px)+52px);display:flex;flex-direction:row;align-items:center;gap:4px;z-index:10000;white-space:nowrap;pointer-events:auto}
 #top-right-hud button{width:32px;height:32px;border-radius:999px;border:0;background:transparent;font-size:20px;padding:0;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 body.mapa.naMesa #top-right-hud{display:none!important}
-#btnMis,#btnConst,#btnVender,#bemo,body.mapa #hud button,body.mapa .hud button{display:none!important}body.mapa div[style*='left:8px'] button{display:none!important}body.mapa>div:first-of-type button{display:none!important}#bmapa{display:none!important;visibility:hidden!important}#coordsOverlay{display:none!important}</style>
+#btnMis,#btnConst,#btnVender,#bemo,body.mapa #hud button,body.mapa .hud button{display:none!important}body.mapa div[style*='left:8px'] button{display:none!important}body.mapa>div:first-of-type button:not(#bSentar){display:none!important}#bmapa{display:none!important;visibility:hidden!important}#coordsOverlay{display:none!important}</style>
 <script>
 /**
  * @license
@@ -4610,7 +4616,8 @@ const explorationLayer=(()=>{
     mapa.remove(window._unoRig);
     window._unoRig=null;
   }
-  E1.quadro(meu,dt);ren.render(mapa,cam2)}
+  try{E1.quadro(meu,dt)}catch(e){window._erro='quadro: '+e.message}
+  ren.render(mapa,cam2);window._renders=(window._renders||0)+1}
  function iniciar(){let pos='';
   banco.collection('mapa').onSnapshot(q=>{outros={};q.docs.forEach(d=>outros[d.id]=d.data())},()=>{});
   setInterval(()=>{const k=eu.x.toFixed(1)+eu.z.toFixed(1)+nome(),now=Date.now();if(classico||(k===pos&&now-enviado<10000))return;pos=k;enviado=now;const p=todos.find(q=>q.id===pid);banco.doc('mapa/'+pid).set({x:+eu.x.toFixed(1),z:+eu.z.toFixed(1),zona,n:nome()||'Visitante',v:now}).catch(()=>{})},300);
@@ -6470,6 +6477,7 @@ const TIPOS_INI={
   noturno:{hp:18,dano:4,vel:0.06,emoji:'👻',cor:'#6a5a8a'},
   especial:{hp:50,dano:8,vel:0.035,emoji:'👾',cor:'#8a3a6a'}
 };
+let cenaIni=null;
 function spawnInimigo(tipo,x,z){
   if(INIMIGOS.length>=MAX_ATIVOS)return;
   const t=TIPOS_INI[tipo]||TIPOS_INI.zumbi;
@@ -6477,8 +6485,7 @@ function spawnInimigo(tipo,x,z){
   const corpo=new T.Mesh(new T.BoxGeometry(.5,1,.4),new T.MeshLambertMaterial({color:t.cor}));
   corpo.position.y=.5;g.add(corpo);
   g.position.set(x,0,z);
-  const cena=window.cena||window.scene;
-  if(cena)cena.add(g);
+  if(!cenaIni)return;cenaIni.add(g);
   INIMIGOS.push({tipo,hp:t.hp,max:t.hp,dano:t.dano,vel:t.vel,g,arco:t.arco,vivo:true});
 }
 function atualizarInimigos(eu){
@@ -6562,8 +6569,8 @@ btnEnc.onclick=()=>{
 };
 
 let eu=null;
-E1.aoQuadro.push((dt,j)=>{
-  eu=j;
+E1.aoQuadro.push((dt,j,c)=>{
+  eu=j;if(c&&c.isScene)cenaIni=c;
   if(j&&document.body.classList.contains('mapa')&&!document.body.classList.contains('naMesa')){
     btnEnc.style.display='';
     atualizarInimigos(j);
@@ -8981,7 +8988,7 @@ body.mapa.naMesa.jogo-puzzle #puzzleArea{display:block}
       document.querySelector('#gameMode button[data-jogo="uno"]')?.classList.add('ativo');
     }
     if(!naMesa){
-      document.body.classList.remove('jogo-uno','jogo-ludo','jogo-domino','jogo-puzzle');
+      if(hasJogo) document.body.classList.remove('jogo-uno','jogo-ludo','jogo-domino','jogo-puzzle');
       state = null;
     }
   }).observe(document.body, {attributes:true, attributeFilter:['class']});
@@ -9389,3 +9396,4 @@ window.addEventListener('unhandledrejection', e => {
   }, 1000);
 })();
 </script>
+<script>setInterval(()=>{let d=document.getElementById('loopChk')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'loopChk'}));d.style.cssText='position:fixed;left:4px;bottom:30px;z-index:2147483647;background:#000;color:#ff0;font:12px monospace;padding:4px';const c=document.querySelector('#cena canvas');d.textContent='renders '+(window._renders||0)+' | canvas '+(c?c.width+'x'+c.height:'não existe')+' | '+(window._erro||'sem erro')},1000)</script>
