@@ -331,7 +331,6 @@ body.mapa.naMesa #ludo{display:block;z-index:5}
 #ludoNome0{left:2%;top:1%}#ludoNome1{right:2%;top:1%}#ludoNome2{right:2%;bottom:1%}#ludoNome3{left:2%;bottom:1%}
 body.mapa #ludoBox{display:none}body.mapa.naMesa #ludoBox{display:flex;z-index:3}
 #mao{z-index:7!important;overflow-y:visible}body.mapa.naMesa #acoes{z-index:7}
-body:not(.ludo) #ludoBox{display:none!important}
 body.mapa.naMesa #ctxDir{display:none}
 
 /* UI positions - tight row: 📝🏗️🪶😃🗺️ */
@@ -5080,12 +5079,14 @@ function rolar(){if(Date.now()<trava)return;trava=Date.now()+900;const j=JSON.pa
 function mover(i){const j=JSON.parse(JSON.stringify(s)),id=j.p[j.turn].id,n=destino(j,id,i,j.dado);if(n<0)return;j.pos[id][i]=n;j.ultimo=[j.cor[id],i];j.msg=j.p[j.turn].n+' moveu um peão';
  const c=casa(j.cor[id],n);if(n<51&&!SEG.includes(c))j.p.forEach(o=>{if(o.id!==id)j.pos[o.id]=j.pos[o.id].map(w=>{if(w>=0&&w<51&&casa(j.cor[o.id],w)===c){j.msg=j.p[j.turn].n+' capturou um peão';return -1}return w})});
  if(j.pos[id].every(w=>w===56)){j.win=j.p[j.turn].n;j.vid=id}else if(j.dado===6)j.dado=0;else passa(j);salva(j)}
-function tabuleiro(){let cv=$('ludo');if(!s||!s.g){if(cv)cv.remove();$('ludoBox')&&$('ludoBox').remove();clearInterval(relogioL);relogioL=0;vr=undefined;fimDado=0;vis={};return}
+// mostra o tabuleiro vazio enquanto se espera a partida de Ludo começar
+function ludoEmEspera(){const c=document.body.classList;return !s&&c.contains('naMesa')&&!c.contains('jogo-domino')&&!c.contains('jogo-puzzle')&&(c.contains('jogo-ludo')||(!c.contains('jogo-uno')&&tipo==='ludo'))}
+function tabuleiro(){let cv=$('ludo');if(!(s&&s.g)&&!ludoEmEspera()){if(cv)cv.remove();$('ludoBox')&&$('ludoBox').remove();clearInterval(relogioL);relogioL=0;vr=undefined;fimDado=0;vis={};return}
  if(!cv){const box=document.createElement('div'),quad=document.createElement('div');box.id='ludoBox';quad.id='ludoQuad';cv=document.createElement('canvas');cv.id='ludo';cv.width=cv.height=450;quad.append(cv);for(let k=0;k<4;k++){const n=document.createElement('span');n.id='ludoNome'+k;quad.append(n)}box.append(quad);$('cena').append(box)}
-  for(let k=0;k<4;k++){const p=s.p.find(p=>s.cor[p.id]===k),isBot=!!p&&robozinho(p.id),n=$('ludoNome'+k),t=p?p.n+(isBot?' (Robô)':''):'';if(n&&n.textContent!==t)n.textContent=t}
- if(vr!==undefined&&s.r!==vr){fimDado=Date.now()+800;socialLayer.som('dado');setTimeout(desenha,820)}vr=s.r;
+  for(let k=0;k<4;k++){const p=s?s.p.find(p=>s.cor[p.id]===k):null,isBot=!!p&&robozinho(p.id),n=$('ludoNome'+k),t=p?p.n+(isBot?' (Robô)':''):'';if(n&&n.textContent!==t)n.textContent=t}
+ if(s&&vr!==undefined&&s.r!==vr){fimDado=Date.now()+800;socialLayer.som('dado');setTimeout(desenha,820)}vr=s?s.r:undefined;
  if(!relogioL)relogioL=setInterval(pintaLudo,110);pintaLudo()}
-function pintaLudo(){const cv=$('ludo');if(!cv||!s||!s.g)return;const rolando=Date.now()<fimDado,v=s.p[s.turn],jogaveis=!rolando&&!s.win&&s.dado?opcoes(s):[];
+function pintaLudo(jogo=s?(s.g?s:null):{p:[],pos:{},cor:{},turn:0}){const cv=$('ludo');if(!cv||!jogo)return;const s=jogo,rolando=Date.now()<fimDado,v=s.p[s.turn],jogaveis=!rolando&&!s.win&&s.dado?opcoes(s):[];
  const x=cv.getContext('2d'),q=(c,f)=>{x.fillStyle=f;x.fillRect(c[0]*30,c[1]*30,30,30);x.strokeRect(c[0]*30,c[1]*30,30,30)},
   bola=(px,py,r,f,t)=>{x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=f;x.fill();x.stroke();if(t){x.fillStyle='#fff';x.fillText(t,px,py+1)}};
  x.fillStyle='#fffaf2';x.fillRect(0,0,450,450);x.strokeStyle='#4a3b32';x.lineWidth=1.5;x.font='bold 16px sans-serif';x.textAlign='center';x.textBaseline='middle';
@@ -5143,7 +5144,7 @@ setInterval(()=>{relogio.style.display=s&&!s.win?'':'none';if(!s||s.win)return;i
 
 // tela
 function botao(pai,txt,fn){const b=document.createElement('button');b.textContent=txt;b.onclick=fn;$(pai).append(b);return b}
-function desenha(){desenha3D();faiscas();$('acoes').textContent='';$('mao').textContent='';$('cores').style.display='none';tabuleiro();seletor();
+function desenha(){desenha3D();faiscas();$('acoes').textContent='';$('mao').textContent='';$('cores').style.display='none';seletor();tabuleiro();
  if(!s){const sentado=gente.some(p=>p.id===pid);$('info').textContent='Na mesa: '+(gente.map(p=>p.n).join(', ')||'ninguém ainda')+' (máximo 4)';
   if(!sentado&&gente.length<4){const n=document.createElement('input');n.placeholder='Seu nome';n.maxLength=12;n.value=nome();$('acoes').append(n);botao('acoes','Sentar à mesa',()=>db.doc('jogadores/'+pid).set({n:salvaNome(n.value)||'Jogador',t:Date.now()}).catch(()=>$('info').textContent='Sem permissão para sentar. Peça ao dono para liberar sua participação.'))}
   if(sentado&&gente.length>1)botao('acoes','Começar partida',()=>comecar());
@@ -9592,6 +9593,58 @@ function spawnFarm(){
 body.chat-open #btnMis, body.chat-open #btnConst, body.chat-open #btnVender, body.chat-open #bemo, body.chat-open #bmapa {
   display: none !important;
 }
+/* ===== PATCH: paisagem, botão único, chat, avatar ===== */
+#aviso-paisagem{display:none;position:fixed;inset:0;z-index:20000;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:#000b;color:#fff;text-align:center;font:600 16px/1.4 sans-serif}
+#aviso-paisagem button{border:0;border-radius:14px;padding:12px 18px;background:#f7a8bd;color:#4a3b32;font-weight:700}
+#aviso-paisagem .continuar{background:transparent;color:#ddd;text-decoration:underline;font-weight:400}
+@media (orientation:portrait){#aviso-paisagem:not(.fechado){display:flex}}
+
+/* safe-area (topo e indicador de nível) */
+#hudChat{top:max(8px,env(safe-area-inset-top,0px))!important;right:max(12px,env(safe-area-inset-right,0px))!important}
+#bemo{top:max(8px,env(safe-area-inset-top,0px))!important;right:max(48px,calc(env(safe-area-inset-right,0px) + 36px))!important}
+#bmapa{top:max(8px,env(safe-area-inset-top,0px))!important;right:max(14px,env(safe-area-inset-right,0px))!important}
+#xpTxt{left:max(130px,calc(env(safe-area-inset-left,0px) + 130px))!important;bottom:max(34px,calc(env(safe-area-inset-bottom,0px) + 26px))!important}
+#xpBarra{left:max(130px,calc(env(safe-area-inset-left,0px) + 130px))!important;bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 10px))!important}
+
+/* botão único no lugar do seletor */
+#gameMode{display:none!important}
+#btn-alternar-jogo{display:none;position:fixed;z-index:10001;top:max(170px,calc(env(safe-area-inset-top,0px) + 56px));right:max(10px,env(safe-area-inset-right,0px));width:48px;height:48px;padding:0;align-items:center;justify-content:center;border:0;border-radius:50%;background:#0008;color:#fff;font-size:26px}
+body.mapa.naMesa:not(.chat-aberto) #btn-alternar-jogo{display:flex!important}
+
+/* dominó e quebra-cabeça só no próprio modo */
+body:not(.jogo-domino) #dominoArea,body:not(.naMesa) #dominoArea,body:not(.jogo-puzzle) #puzzleArea,body:not(.naMesa) #puzzleArea{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#dominoArea,#puzzleArea{box-sizing:border-box;max-width:min(94vw,540px)!important;max-height:58vh!important;max-height:58dvh!important;overflow:auto!important}
+
+/* resíduos do Ludo */
+body:not(.jogo-ludo) #legenda,body:not(.jogo-ludo) #ludoBox,body .oculto-ludo{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+/* chat aberto */
+body.chat-aberto button,body.chat-aberto #hudChat,body.chat-aberto #top-right-hud,body.chat-aberto #acoes,body.chat-aberto #mao,body.chat-aberto #cinto,body.chat-aberto #gameMode,body.chat-aberto #dominoArea,body.chat-aberto #puzzleArea,body.chat-aberto #vida,body.chat-aberto .controle-toque,body.chat-aberto #btn-alternar-jogo{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.chat-aberto #gaveta #env,body.chat-aberto #gaveta #topoChat button,body.chat-aberto #gaveta #chat button{display:inline-block!important;visibility:visible!important;pointer-events:auto!important}
+/* ===== CAVERNA EXPLORÁVEL ===== */
+#btn-abrir-caverna{display:none;position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:max(84px,calc(env(safe-area-inset-bottom,0px) + 76px));padding:8px 12px;border:0;border-radius:14px;background:#fffaf2;color:#4a3b32;font-weight:700;opacity:.9}
+body.mapa:not(.naMesa):not(.chat-aberto) #btn-abrir-caverna{display:block!important}
+#caverna-overlay{display:none;position:fixed;inset:0;z-index:15000;background:#14100e;touch-action:none;user-select:none;-webkit-user-select:none}
+#caverna-overlay.aberta{display:block}
+#caverna-canvas{display:block;width:100%;height:100%;touch-action:none}
+#caverna-topo{position:absolute;left:50%;transform:translateX(-50%);top:max(8px,calc(env(safe-area-inset-top,0px) + 4px));background:#fffaf2;color:#4a3b32;border-radius:12px;padding:5px 12px;text-align:center;font:700 13px/1.4 sans-serif;white-space:nowrap;pointer-events:none}
+#caverna-overlay button{position:absolute;border:0;background:#fffaf2;color:#4a3b32;font-weight:700;touch-action:none}
+#caverna-sair{top:max(52px,calc(env(safe-area-inset-top,0px) + 48px));left:max(10px,env(safe-area-inset-left,0px));border-radius:12px;padding:8px 12px}
+#caverna-minerar,#caverna-subir{right:max(18px,env(safe-area-inset-right,0px));border-radius:50%}
+#caverna-minerar{bottom:max(22px,env(safe-area-inset-bottom,0px));width:72px;height:72px;font-size:32px}
+#caverna-subir{bottom:max(108px,calc(env(safe-area-inset-bottom,0px) + 90px));width:52px;height:52px;font-size:20px}
+#caverna-joy{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:max(22px,env(safe-area-inset-bottom,0px));width:112px;height:112px;border-radius:50%;background:#fff3;touch-action:none}
+#caverna-joy i{position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:#fff;pointer-events:none}
+body.chat-aberto #caverna-overlay button,body.chat-aberto #caverna-joy{display:none!important}
+
+/* ===== PATCH: botão de alternar e tabuleiro de Ludo ===== */
+#btn-alternar-jogo{position:fixed!important;touch-action:manipulation;pointer-events:auto;top:auto!important;right:calc(env(safe-area-inset-right,0px) + 16px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 116px)!important}
+body.mapa.naMesa.jogo-ludo #ludoBox{display:block!important;visibility:visible!important;opacity:1;position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78vh,88vw);aspect-ratio:1/1;z-index:3;pointer-events:none}
+body.mapa.naMesa.jogo-ludo #ludoQuad{width:100%;height:100%;pointer-events:none}
+body.mapa.naMesa.jogo-ludo #ludoBox #ludo{visibility:visible!important;opacity:1!important}
+/* coluna de ações ao lado do botão, para nunca ficarem um sobre o outro */
+@media(orientation:landscape){body.mapa.naMesa #acoes{right:calc(env(safe-area-inset-right,0px) + 72px)!important;width:150px!important}}
+
 </style>
 
 <script>
@@ -9698,3 +9751,1257 @@ window.addEventListener('unhandledrejection', e => {
 })();
 </script>
 <script>setInterval(()=>{let d=document.getElementById('loopChk')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'loopChk'}));d.style.cssText='position:fixed;left:4px;bottom:30px;z-index:2147483647;background:#000;color:#ff0;font:12px monospace;padding:4px';const c=document.querySelector('#cena canvas');d.textContent='renders '+(window._renders||0)+' | canvas '+(c?c.width+'x'+c.height:'não existe')+' | '+(window._erro||'sem erro')},1000)</script>
+<script>
+/* ===== PATCH: paisagem, botão único, chat, ataque, skin ===== */
+(() => {
+'use strict';
+const $id = i => document.getElementById(i);
+const body = document.body;
+const THREE_ = window.THREE;
+
+/* 1. Paisagem */
+async function ativarPaisagem() {
+  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.(); } catch (e) {}
+  try { await screen.orientation?.lock?.('landscape'); } catch (e) {}
+}
+document.addEventListener('pointerdown', ativarPaisagem, { once: true, capture: true });
+const aviso = document.createElement('div');
+aviso.id = 'aviso-paisagem';
+aviso.innerHTML = '<div>📱↻ Deite o celular para jogar</div><button type="button">Ativar tela deitada</button><button type="button" class="continuar">Continuar em pé</button>';
+body.append(aviso);
+const [bDeitar, bSeguir] = aviso.querySelectorAll('button');
+bDeitar.onclick = ativarPaisagem;
+bSeguir.onclick = () => aviso.classList.add('fechado');
+
+const xp = $id('xpBar');
+if (xp && !xp.parentElement.id) xp.parentElement.id = 'xpBarra';
+// joystick (div sem id): marcado para sumir junto com o chat
+[...body.children].forEach(e => { if (e.tagName === 'DIV' && e.style.touchAction === 'none') e.classList.add('controle-toque'); });
+
+/* 2. Botão único */
+const ORDEM = ['uno', 'ludo', 'domino', 'puzzle'];
+const botao = document.createElement('button');
+botao.id = 'btn-alternar-jogo';
+botao.type = 'button';
+body.append(botao);
+const original = j => document.querySelector('#gameMode button[data-jogo="' + j + '"]');
+const partida = () => { try { return s; } catch (e) { return null; } };
+function modoAtual() {
+  const m = ORDEM.find(j => body.classList.contains('jogo-' + j));
+  if (m) return m;
+  const p = partida();
+  return p ? (p.g || 'uno') : null;
+}
+let rotulo = '';
+function pintarBotao() {
+  const m = modoAtual() || 'uno';
+  if (m === rotulo) return;
+  rotulo = m;
+  botao.innerHTML = original(m)?.innerHTML || m;
+  botao.title = original(m)?.title || m;
+  botao.setAttribute('aria-label', 'Trocar jogo (atual: ' + botao.title + ')');
+}
+const RE_LUDO = /(Rolar|Roll|Tirar)\s*$|Sair da partida|Leave match|Salir de la partida|^(Peão|Pawn|Peón) \d/;
+function limparResiduos() {
+  const m = modoAtual(), p = partida();
+  // no UNO com partida de UNO em andamento, "Sair da partida" é do UNO e continua visível
+  const esconder = m !== 'ludo' && !(m === 'uno' && p && !p.g);
+  document.querySelectorAll('#acoes button').forEach(b =>
+    b.classList.toggle('oculto-ludo', esconder && RE_LUDO.test(b.textContent.trim())));
+  pintarBotao();
+}
+botao.onclick = () => {
+  const p = partida(), atual = modoAtual() || 'uno';
+  let i = ORDEM.indexOf(atual), alvo;
+  // com partida em andamento, o outro jogo de mesa (UNO/Ludo) é pulado
+  do { alvo = ORDEM[++i % ORDEM.length]; }
+  while (p && (alvo === 'uno' || alvo === 'ludo') && alvo !== (p.g || 'uno'));
+  if (!p && (alvo === 'uno' || alvo === 'ludo')) {
+    // troca sem iniciar partida sozinho, para o ciclo nunca travar
+    try {
+      marcaModo(alvo);
+      if (tipo !== alvo) db.doc('mesa/tipo').set({ t: alvo }).catch(() => {});
+      desenha();
+    } catch (e) { console.warn(e); }
+  } else original(alvo)?.click();
+  limparResiduos();
+};
+addEventListener('resize', limparResiduos);
+addEventListener('orientationchange', limparResiduos);
+new MutationObserver(limparResiduos).observe(body, { attributes: true, attributeFilter: ['class'] });
+if ($id('acoes')) new MutationObserver(limparResiduos).observe($id('acoes'), { childList: true });
+limparResiduos();
+
+/* 3. Chat */
+const gaveta = $id('gaveta'), msg = $id('msg');
+const chatAberto = v => body.classList.toggle('chat-aberto', v);
+if (gaveta) new MutationObserver(() => chatAberto(gaveta.style.display === 'flex'))
+  .observe(gaveta, { attributes: true, attributeFilter: ['style'] });
+$id('bolha')?.addEventListener('click', () => chatAberto(gaveta?.style.display === 'flex'));
+msg?.addEventListener('focus', () => chatAberto(true));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !body.classList.contains('chat-aberto')) return;
+  msg?.blur();
+  document.querySelector('#topoChat button')?.click();
+  chatAberto(false);
+}, true);
+
+/* 4. Ataque procedural */
+const boneco = () => { try { return window.CavernaExploravel?.boneco() || explorationLayer.boneco(); } catch (e) { return null; } };
+// [t, rotX, rotY, rotZ, avanço] ; rotX negativo = para frente/cima
+const GOLPES = {
+  picareta: { dur: 340, k: [[0,0,0,0,0],[.3,-2.8,0,0,0],[.45,-1.0,0,0,.15],[.62,-.45,0,0,.1],[1,0,0,0,0]] },
+  machado:  { dur: 380, k: [[0,0,0,0,0],[.3,-2.4,-.5,-.8,0],[.45,-1.1,.3,.2,.2],[.62,-.4,.6,.7,.12],[1,0,0,0,0]] },
+  espada:   { dur: 280, k: [[0,0,0,0,0],[.25,-1.5,-1.1,-.3,0],[.45,-1.45,.2,0,.45],[.65,-1.1,1.0,.3,.3],[1,0,0,0,0]] },
+  mao:      { dur: 220, k: [[0,0,0,0,0],[.45,-1.55,0,0,.3],[.65,-1.2,0,0,.18],[1,0,0,0,0]] }
+};
+let golpe = null;
+const ganchos = new WeakSet();
+function amostra(k, t) {
+  let i = 1;
+  while (i < k.length - 1 && t > k[i][0]) i++;
+  const a = k[i - 1], b = k[i];
+  let u = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])));
+  u = u * u * (3 - 2 * u);
+  return a.map((v, n) => v + (b[n] - v) * u);
+}
+function bracoDireito(g) {
+  for (const n of ['bracoD', 'upperarm_r', 'UpperArmR', 'UpperArm.R', 'mixamorigRightArm', 'arm-right', 'RightArm']) {
+    const o = g.getObjectByName(n);
+    if (o) return o;
+  }
+  return null;
+}
+// aplica a pose só durante o cálculo das matrizes e devolve a base em seguida
+function posar(g, fn) {
+  if (!golpe || golpe.g !== g) return fn();
+  const t = (performance.now() - golpe.ini) / golpe.dur;
+  if (t >= 1) { golpe = null; return fn(); }
+  const [, rx, ry, rz, av] = amostra(golpe.k, t);
+  const q = new THREE_.Quaternion().setFromEuler(new THREE_.Euler(rx, ry, rz, 'YXZ'));
+  const salvos = [], guarda = o => salvos.push([o, o.position.clone(), o.quaternion.clone()]);
+  const frente = new THREE_.Vector3(0, 0, 1).applyQuaternion(g.quaternion).multiplyScalar(av);
+  const braco = bracoDireito(g);
+  if (braco) {
+    guarda(braco);
+    const qg = g.getWorldQuaternion(new THREE_.Quaternion());
+    const qp = braco.parent.getWorldQuaternion(new THREE_.Quaternion());
+    const rel = qp.invert().multiply(qg);
+    braco.quaternion.premultiply(rel.clone().multiply(q).multiply(rel.clone().invert()));
+  }
+  // boneco de blocos (mão é uma esfera solta) e ferramenta presa direto na raiz
+  const ombro = new THREE_.Vector3(-.5, 1.75, 0);
+  g.children.forEach(o => {
+    const mao = !braco && o.isMesh && Math.abs(o.position.x + .55) < .01;
+    const item = o.userData.c && o.position.x < 0;
+    if (!mao && !item) return;
+    guarda(o);
+    o.position.sub(ombro).applyQuaternion(q).add(ombro);
+    o.quaternion.premultiply(q);
+  });
+  guarda(g);
+  g.position.add(frente);
+  try { fn(); } finally {
+    salvos.forEach(([o, p, r]) => { o.position.copy(p); o.quaternion.copy(r); });
+  }
+}
+function enganchar(g) {
+  let raiz = g;
+  while (raiz.parent) raiz = raiz.parent;
+  if (ganchos.has(raiz)) return;
+  ganchos.add(raiz);
+  const antes = raiz.updateMatrixWorld;
+  raiz.updateMatrixWorld = function (forcar) {
+    const atual = golpe && golpe.g;
+    if (atual) posar(atual, () => antes.call(this, forcar));
+    else antes.call(this, forcar);
+  };
+}
+window.executarAtaque = function (ferramenta, onHit) {
+  const g = boneco();
+  if (!g || golpe) return false;
+  let tipo = String(ferramenta || g.userData.arma || 'mao').replace('_ferro', '');
+  if (!GOLPES[tipo]) tipo = 'mao';
+  const d = GOLPES[tipo];
+  enganchar(g);
+  golpe = { g, k: d.k, dur: d.dur, ini: performance.now() };
+  if (typeof onHit === 'function') setTimeout(() => { try { onHit(tipo); } catch (e) { console.error(e); } }, d.dur * .45);
+  return true;
+};
+// golpes que o jogo já dispara passam a usar a animação nova (durabilidade intacta)
+if (window.FERR && FERR.usa) {
+  const usa = FERR.usa;
+  FERR.usa = function (t) {
+    const r = usa.apply(this, arguments);
+    const g = boneco();
+    if (g && GOLPES[t] && window.executarAtaque(t)) g.userData.acao = null;
+    return r;
+  };
+}
+
+/* 5. Skin */
+if (!THREE_) return;
+const temMalha = o => { let n = false; o?.traverse(m => { if (m.isMesh) n = true; }); return n; };
+function revelar(o) {
+  o.traverse(m => {
+    if (!m.isMesh) return;
+    m.frustumCulled = false;
+    m.visible = true;
+    [].concat(m.material).forEach(a => {
+      if (!a) return;
+      a.visible = true; a.opacity = 1; a.transparent = false; a.needsUpdate = true;
+    });
+  });
+}
+function avatarReserva() {
+  const raiz = new THREE_.Group();
+  const no = (nome, pai, x, y) => { const o = new THREE_.Object3D(); o.name = nome; o.position.set(x, y, 0); pai.add(o); return o; };
+  const caixa = (pai, cor, w, h, d, y) => {
+    const m = new THREE_.Mesh(new THREE_.BoxGeometry(w, h, d), new THREE_.MeshLambertMaterial({ color: cor }));
+    m.position.y = y; m.frustumCulled = false; pai.add(m);
+  };
+  const q = no('quadril', raiz, 0, 1.1);
+  caixa(q, '#3f7fc4', .7, .85, .4, .42);
+  caixa(q, '#ffd9bd', .65, .65, .6, 1.2);
+  caixa(q, '#4a2c1c', .7, .2, .65, 1.6);
+  for (const [lado, x] of [['D', -1], ['E', 1]]) {
+    const b = no('braco' + lado, q, .47 * x, .75);
+    caixa(b, '#3f7fc4', .22, .42, .25, -.18);
+    caixa(no('ant' + lado, b, 0, -.4), '#ffd9bd', .2, .42, .22, -.2);
+    const c = no('coxa' + lado, q, .2 * x, 0);
+    caixa(c, '#33415c', .28, .55, .32, -.27);
+    caixa(no('canela' + lado, c, 0, -.55), '#33415c', .26, .55, .3, -.27);
+  }
+  return raiz;
+}
+function clipesReserva() {
+  const faixa = (nome, angulos, dur) => new THREE_.QuaternionKeyframeTrack(nome + '.quaternion',
+    angulos.map((_, i) => i * dur / (angulos.length - 1)),
+    angulos.flatMap(a => new THREE_.Quaternion().setFromAxisAngle(new THREE_.Vector3(1, 0, 0), a).toArray()));
+  const ciclo = (nome, a, dur) => new THREE_.AnimationClip(nome, dur, [
+    faixa('coxaD', [a, -a, a], dur), faixa('coxaE', [-a, a, -a], dur),
+    faixa('bracoD', [-a * .7, a * .7, -a * .7], dur), faixa('bracoE', [a * .7, -a * .7, a * .7], dur),
+    faixa('canelaD', [.1, .1, .1], dur), faixa('canelaE', [.1, .1, .1], dur)]);
+  const fixo = (nome, coxa, canela) => new THREE_.AnimationClip(nome, 1, [
+    faixa('coxaD', [coxa, coxa], 1), faixa('coxaE', [coxa, coxa], 1),
+    faixa('canelaD', [canela, canela], 1), faixa('canelaE', [canela, canela], 1),
+    faixa('bracoD', [0, 0], 1), faixa('bracoE', [0, 0], 1)]);
+  return [fixo('Idle_Loop', 0, 0), fixo('Sitting_Idle_Loop', -1.5, 1.5),
+    ciclo('Walk_Loop', .5, 1), ciclo('Jog_Fwd_Loop', .75, .7), ciclo('Sprint_Loop', 1, .5)];
+}
+const SKINS = /(^|\/)(aventureiro|vampiro|cabelo1|cabelo2|anime|uniforme)\.glb$/;
+const proto = THREE_.GLTFLoader?.prototype;
+if (proto) {
+  const load = proto.load;
+  proto.load = function (url, onLoad, onProgress, onError) {
+    if (!SKINS.test(url)) return load.apply(this, arguments);
+    const reserva = () => onLoad({ scene: avatarReserva(), animations: clipesReserva() });
+    return load.call(this, url, a => {
+      if (!temMalha(a.scene)) return reserva();
+      revelar(a.scene);
+      onLoad(a);
+    }, onProgress, e => {
+      // deixa o jogo tentar as fontes alternativas; só a última cai no avatar reserva
+      if (url.includes('github.io/')) { console.warn(url, e); reserva(); }
+      else onError?.(e);
+    });
+  };
+}
+// se o erro vier depois do download, limpa o banner e garante um corpo
+const info = $id('info');
+if (info) new MutationObserver(() => {
+  if (!/carregar a skin/i.test(info.textContent)) return;
+  info.textContent = '';
+  const g = boneco();
+  if (g && !temMalha(g)) g.add(avatarReserva());
+}).observe(info, { childList: true, characterData: true, subtree: true });
+})();
+</script>
+<script>
+/* ===== CAVERNA EXPLORÁVEL (módulo isolado) ===== */
+(() => {
+'use strict';
+const T_ = window.THREE;
+if (!T_ || window.CavernaExploravel) return;
+// mesma área andável da superfície: livre() usa |x|<2800 e |z|<2800
+const LIM = { minX: -2800, maxX: 2800, minZ: -2800, maxZ: 2800 };
+const BL = 2, FUNDO = 4000, CH = 8, RAIO = 2, R = .42, SALVO = 'cavernaExploravel';
+const CORES = { pedra: '#9a938c', carvao: '#3d3a40', ferro: '#c8784b', ouro: '#f4c33c' };
+
+let dados;
+try { dados = JSON.parse(localStorage.getItem(SALVO)); } catch (e) {}
+dados = dados || {};
+const quebrados = new Set(dados.quebrados || []), escadas = new Set(dados.escadas || []);
+const drops = Object.assign({ pedra: 0, carvao: 0, ferro: 0, ouro: 0 }, dados.drops);
+const p = Object.assign({ x: 1, z: 7, d: 0 }, dados.pos);
+let relogioSalvar = 0;
+function salvarJa() {
+  clearTimeout(relogioSalvar); relogioSalvar = 0;
+  try { localStorage.setItem(SALVO, JSON.stringify({ quebrados: [...quebrados], escadas: [...escadas], drops, pos: p })); }
+  catch (e) { console.warn('caverna: não salvou', e); }
+}
+const salvar = () => { if (!relogioSalvar) relogioSalvar = setTimeout(salvarJa, 800); };
+
+/* geração determinística por coordenadas */
+function hash(x, y, z) {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function ruido(x, y, z) {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+  const s = t => t * t * (3 - 2 * t), L = (a, b, t) => a + (b - a) * t;
+  const u = s(x - X), v = s(y - Y), w = s(z - Z);
+  const c = (i, j, k) => hash(X + i, Y + j, Z + k);
+  return L(L(L(c(0,0,0), c(1,0,0), u), L(c(0,1,0), c(1,1,0), u), v), L(L(c(0,0,1), c(1,0,1), u), L(c(0,1,1), c(1,1,1), u), v), w);
+}
+const cel = v => Math.floor(v / BL);
+const chave = (i, d, k) => i + ',' + d + ',' + k;
+const dentro = (i, k) => i * BL >= LIM.minX && (i + 1) * BL <= LIM.maxX && k * BL >= LIM.minZ && (k + 1) * BL <= LIM.maxZ;
+function solido(i, d, k) {
+  if (!dentro(i, k)) return true;
+  if (d < 0) return false;
+  if (d > FUNDO) return true;
+  if (quebrados.has(chave(i, d, k))) return false;
+  if (d === 0) return hash(i, 7, k) < .035 && Math.hypot(i, k - 3) > 4; // pedras na superfície
+  if (d === 1) return true;
+  return ruido(i / 6, d / 3, k / 6) < .62; // o resto vira túnel/salão
+}
+function tipo(i, d, k) {
+  const r = hash(i + 91, d, k - 57);
+  if (d >= 2400 && r < .05) return 'ouro';
+  if (d >= 900 && r < .15) return 'ferro';
+  if (d >= 200 && d <= 2600 && r < .28) return 'carvao';
+  return 'pedra';
+}
+
+/* interface */
+const el = (tag, id, texto, pai) => {
+  const e = document.createElement(tag);
+  if (id) e.id = id;
+  if (texto) e.textContent = texto;
+  if (tag === 'button') e.type = 'button';
+  (pai || document.body).append(e);
+  return e;
+};
+const bAbrir = el('button', 'btn-abrir-caverna', '⛏ Caverna');
+const overlay = el('div', 'caverna-overlay');
+const canvas = el('canvas', 'caverna-canvas', '', overlay);
+const topo = el('div', 'caverna-topo', '', overlay);
+const bSair = el('button', 'caverna-sair', '← Superfície', overlay);
+const joy = el('div', 'caverna-joy', '', overlay), bola = el('i', '', '', joy);
+const bMinerar = el('button', 'caverna-minerar', '⛏', overlay);
+const bSubir = el('button', 'caverna-subir', '▲', overlay);
+bSubir.setAttribute('aria-label', 'Subir um nível');
+function contador() {
+  topo.innerHTML = 'Profundidade: ' + p.d + ' / ' + FUNDO + '<br>🪨 ' + drops.pedra + ' · ⚫ ' + drops.carvao + ' · 🔩 ' + drops.ferro + ' · 🪙 ' + drops.ouro;
+}
+
+/* cena */
+let aberta = false, ren_, cena, cam, av = null, raf = 0, antes = 0;
+const chunks = new Map(), tons = [];
+let geo, geoEsc, matEsc, mx, cor;
+function montar() {
+  if (ren_) return;
+  ren_ = new T_.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  ren_.setPixelRatio(Math.min(devicePixelRatio, 2));
+  try { ren_.toneMapping = ren.toneMapping; ren_.toneMappingExposure = ren.toneMappingExposure; ren_.outputEncoding = ren.outputEncoding; } catch (e) {}
+  cena = new T_.Scene();
+  const base = window.cenaMapa;
+  cena.background = new T_.Color();
+  cena.fog = new T_.Fog(0, 26, 60);
+  const luzes = base ? base.children.filter(o => o.isLight) : [];
+  if (luzes.length) luzes.forEach(l => cena.add(l.clone()));
+  else {
+    cena.add(new T_.HemisphereLight('#ffffff', '#7fb375', .78));
+    const sol = new T_.DirectionalLight('#fff0d0', .55); sol.position.set(8, 14, 6); cena.add(sol);
+  }
+  cam = new T_.PerspectiveCamera(56, 1, .1, 220);
+  geo = new T_.BoxGeometry(BL * .97, BL, BL * .97).translate(0, BL / 2, 0);
+  geoEsc = new T_.BoxGeometry(1.1, .12, 1.1);
+  matEsc = new T_.MeshLambertMaterial({ color: '#a9825f' });
+  ['#ffffff', '#a8a29c', '#6c6763'].forEach(c => tons.push(new T_.MeshLambertMaterial({ color: c })));
+  mx = new T_.Matrix4(); cor = new T_.Color();
+}
+function soltar(m) { cena.remove(m); m.dispose && m.dispose(); }
+function criarChunk(cx, cz, d) {
+  const m = new T_.InstancedMesh(geo, tons[0], CH * CH), es = new T_.InstancedMesh(geoEsc, matEsc, CH * CH);
+  let n = 0, ne = 0;
+  for (let a = 0; a < CH; a++) for (let b = 0; b < CH; b++) {
+    const i = cx * CH + a, k = cz * CH + b;
+    if (escadas.has(chave(i, d, k))) { mx.makeTranslation((i + .5) * BL, .1, (k + .5) * BL); es.setMatrixAt(ne++, mx); }
+    if (!dentro(i, k) || !solido(i, d, k)) continue;
+    mx.makeTranslation((i + .5) * BL, 0, (k + .5) * BL);
+    m.setMatrixAt(n, mx);
+    const t = d <= FUNDO ? tipo(i, d, k) : 'pedra';
+    cor.set(d === 0 ? '#9a938c' : d === 1 && t === 'pedra' ? '#8fbb78' : d > FUNDO ? '#2b2630' : CORES[t]);
+    cor.multiplyScalar(.92 + hash(i, d, k) * .12);
+    m.setColorAt(n++, cor);
+  }
+  m.count = n; es.count = ne;
+  m.frustumCulled = es.frustumCulled = false;
+  cena.add(m, es);
+  return { m, es, d };
+}
+function descartar(k) { const c = chunks.get(k); if (c) { soltar(c.m); soltar(c.es); chunks.delete(k); } }
+function atualizarChunks() {
+  const cx = Math.floor(cel(p.x) / CH), cz = Math.floor(cel(p.z) / CH), usar = new Set();
+  for (let rel = 0; rel < 3; rel++) {
+    const d = p.d + rel;
+    if (d > FUNDO + 1) break;
+    for (let a = -RAIO; a <= RAIO; a++) for (let b = -RAIO; b <= RAIO; b++) {
+      const k = chave(cx + a, d, cz + b);
+      usar.add(k);
+      let c = chunks.get(k);
+      if (!c) chunks.set(k, c = criarChunk(cx + a, cz + b, d));
+      // o nível do jogador é rebaixado para não esconder o boneco
+      c.m.material = tons[rel];
+      c.m.scale.y = rel ? 1 : .55;
+      c.m.position.y = -d * BL;
+      c.es.position.y = -d * BL;
+      c.es.visible = rel < 2;
+    }
+  }
+  for (const k of chunks.keys()) if (!usar.has(k)) descartar(k);
+}
+const refazer = (i, d, k) => descartar(chave(Math.floor(i / CH), d, Math.floor(k / CH)));
+
+/* personagem: o mesmo do jogo */
+function criarBoneco() {
+  const g = cosmeticsLayer.criar(pid, pid.charCodeAt(0) % 4, true, false);
+  g.scale.set(.7, .7, .7);
+  g.userData.arma = 'picareta';
+  const pic = new T_.Group(), peca = (w, h, c, y) => {
+    const m = new T_.Mesh(new T_.BoxGeometry(w, h, .1), new T_.MeshLambertMaterial({ color: c })); m.position.y = y; pic.add(m);
+  };
+  peca(.1, .9, '#8a5f45', .25); peca(.7, .12, '#9aa3b5', .7);
+  pic.position.set(-.65, 1.1, .25);
+  pic.userData.c = 'picareta';
+  g.add(pic);
+  return g;
+}
+
+/* movimento */
+const joyV = { x: 0, y: 0 };
+let dedo = null, subindo = 0;
+function mexer(e) {
+  if (e.pointerId !== dedo) return;
+  const r = joy.getBoundingClientRect();
+  const x = (e.clientX - r.left - 56) / 42, y = (e.clientY - r.top - 56) / 42, m = Math.max(1, Math.hypot(x, y));
+  joyV.x = x / m; joyV.y = y / m;
+  bola.style.transform = 'translate(' + joyV.x * 36 + 'px,' + joyV.y * 36 + 'px)';
+}
+function largar(e) {
+  if (e && e.pointerId !== dedo) return;
+  dedo = null; joyV.x = joyV.y = 0; bola.style.transform = '';
+}
+joy.onpointerdown = e => { dedo = e.pointerId; joy.setPointerCapture(dedo); mexer(e); };
+joy.onpointermove = mexer;
+joy.onpointerup = joy.onpointercancel = joy.onlostpointercapture = largar;
+const cabe = (x, z, d) => [[-R, -R], [R, -R], [-R, R], [R, R]].every(([a, b]) => !solido(cel(x + a), d, cel(z + b)));
+const apoiado = () => { const i = cel(p.x), k = cel(p.z); return solido(i, p.d + 1, k) || escadas.has(chave(i, p.d + 1, k)); };
+function mover(dt) {
+  const forca = Math.hypot(joyV.x, joyV.y);
+  if (forca > .15) {
+    const nx = p.x + joyV.x * 5 * dt, nz = p.z + joyV.y * 5 * dt;
+    let preso = false;
+    if (cabe(nx, p.z, p.d)) p.x = nx; else preso = true;
+    if (cabe(p.x, nz, p.d)) p.z = nz; else preso = true;
+    // empurrando um degrau de 1 bloco: sobe
+    const ax = cel(p.x + Math.sign(joyV.x) * (Math.abs(joyV.x) >= Math.abs(joyV.y)) * 1.1);
+    const az = cel(p.z + Math.sign(joyV.y) * (Math.abs(joyV.y) > Math.abs(joyV.x)) * 1.1);
+    if (preso && p.d > 0 && solido(ax, p.d, az) && !solido(ax, p.d - 1, az) && !solido(cel(p.x), p.d - 1, cel(p.z))) {
+      if ((subindo += dt) > .35) { subindo = 0; p.d--; p.x = (ax + .5) * BL; p.z = (az + .5) * BL; contador(); }
+    } else subindo = 0;
+    av.rotation.y = Math.atan2(joyV.x, joyV.y);
+    salvar();
+  }
+  if (p.d < FUNDO && !apoiado()) { p.d++; centrar(); contador(); salvar(); }
+}
+const centrar = () => { p.x = (cel(p.x) + .5) * BL; p.z = (cel(p.z) + .5) * BL; };
+
+/* mineração */
+let repetir = 0, ultimoGolpe = 0;
+function coletar(i, d, k) {
+  const t = tipo(i, d, k);
+  quebrados.add(chave(i, d, k));
+  if (d > 0) drops[t]++; else drops.pedra++;
+  try { window.E1?.dar?.(d > 0 ? t : 'pedra', 1); } catch (e) { console.warn(e); }
+  refazer(i, d, k);
+  contador(); salvar();
+}
+function alvo() {
+  const i = cel(p.x), k = cel(p.z);
+  if (Math.hypot(joyV.x, joyV.y) > .25) {
+    const lx = Math.abs(joyV.x) >= Math.abs(joyV.y);
+    const a = i + (lx ? Math.sign(joyV.x) : 0), b = k + (lx ? 0 : Math.sign(joyV.y));
+    if (dentro(a, b) && solido(a, p.d, b)) return [a, p.d, b];
+  }
+  return p.d < FUNDO ? [i, p.d + 1, k] : null;
+}
+function minerar() {
+  const agora = performance.now();
+  if (!aberta || agora - ultimoGolpe < 360) return;
+  ultimoGolpe = agora;
+  const a = alvo();
+  if (!a) return;
+  const bater = () => {
+    if (!aberta) return;
+    const [i, d, k] = a;
+    // pela escada, descer não quebra nada
+    if (d === p.d + 1 && !solido(i, d, k)) { if (escadas.delete(chave(i, d, k))) { refazer(i, d, k); p.d++; centrar(); contador(); salvar(); } return; }
+    if (solido(i, d, k)) coletar(i, d, k);
+  };
+  if (!(window.executarAtaque && window.executarAtaque('picareta', bater))) setTimeout(bater, 150);
+}
+function subir() {
+  if (!aberta || p.d <= 0) return;
+  centrar();
+  const i = cel(p.x), k = cel(p.z);
+  if (solido(i, p.d - 1, k)) coletar(i, p.d - 1, k);
+  escadas.add(chave(i, p.d, k));
+  refazer(i, p.d, k);
+  p.d--;
+  contador(); salvar();
+}
+const parar = () => { clearInterval(repetir); repetir = 0; };
+function segurar(botao, fn, ms) {
+  botao.onpointerdown = e => { e.preventDefault(); parar(); botao.setPointerCapture(e.pointerId); fn(); repetir = setInterval(fn, ms); };
+  botao.onpointerup = botao.onpointercancel = botao.onlostpointercapture = parar;
+}
+segurar(bMinerar, minerar, 400);
+segurar(bSubir, subir, 250);
+
+/* laço: só roda com a caverna aberta */
+function quadro(t) {
+  if (!aberta) return;
+  raf = requestAnimationFrame(quadro);
+  const dt = Math.min(.05, (t - antes) / 1000 || 0); antes = t;
+  if (document.body.classList.contains('chat-aberto')) { largar(); parar(); }
+  mover(dt);
+  atualizarChunks();
+  const y = -p.d * BL;
+  av.position.set(p.x, y, p.z);
+  const w = overlay.clientWidth, h = overlay.clientHeight;
+  if (canvas._w !== w || canvas._h !== h) { canvas._w = w; canvas._h = h; ren_.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  cam.position.set(p.x, y + 9.5, p.z + 7);
+  cam.lookAt(p.x, y + .6, p.z);
+  if (p.d === 0 && window.cenaMapa?.background?.isColor) cena.background.copy(window.cenaMapa.background);
+  else cena.background.set('#3a2f2a').lerp(cor.set('#0b0a10'), p.d / FUNDO);
+  cena.fog.color.copy(cena.background);
+  ren_.render(cena, cam);
+}
+function abrir() {
+  if (aberta) return;
+  try {
+    montar();
+    av = criarBoneco();
+    cena.add(av);
+  } catch (e) { console.error('caverna:', e); return; }
+  aberta = true;
+  overlay.classList.add('aberta');
+  contador();
+  antes = performance.now();
+  raf = requestAnimationFrame(quadro);
+}
+function fechar() {
+  if (!aberta) return;
+  aberta = false;
+  cancelAnimationFrame(raf);
+  largar(); parar(); salvarJa();
+  av.userData.solto = true;
+  cena.remove(av); av = null;
+  for (const k of [...chunks.keys()]) descartar(k);
+  overlay.classList.remove('aberta');
+}
+bAbrir.onclick = abrir;
+bSair.onclick = fechar;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { largar(); parar(); if (aberta) salvarJa(); } });
+
+window.CavernaExploravel = { abrir, fechar, limites: LIM, boneco: () => av, get profundidade() { return p.d; }, get drops() { return { ...drops }; } };
+})();
+</script>
+<!-- ===== CaveInventorySystem: colar no final do index.html, depois do último </script> ===== -->
+<style>
+#cis-tool,#cis-use,#cis-up,#cis-bag{position:fixed;z-index:10001;display:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#fffaf2;color:#4a3b32;font-size:24px;box-shadow:0 2px 6px #0006;touch-action:manipulation;pointer-events:auto;user-select:none;-webkit-user-select:none}
+body.mapa:not(.naMesa):not(.chat-aberto) #cis-tool,body.mapa:not(.naMesa):not(.chat-aberto) #cis-bag{display:block}
+#cis-tool{right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+#cis-use{right:calc(env(safe-area-inset-right,0px) + 70px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:56px;height:56px}
+#cis-up{right:calc(env(safe-area-inset-right,0px) + 134px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+body.mapa:not(.naMesa):not(.chat-aberto) #cis-use{display:block}
+body.mapa:not(.naMesa):not(.chat-aberto) #cis-up.on{display:block}
+#cis-bag{left:calc(env(safe-area-inset-left,0px) + 8px);top:92px;width:44px;height:44px;font-size:22px}
+#cis-inv{position:fixed;z-index:10002;display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,440px);max-height:80vh;overflow:auto;box-sizing:border-box;padding:10px;border-radius:16px;background:#2b2230f2;color:#fff;font:12px/1.2 sans-serif}
+body.mapa:not(.naMesa):not(.chat-aberto) #cis-inv.aberto{display:block}
+#cis-inv .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-bottom:8px}
+#cis-inv .slot{min-height:62px;border:2px solid #ffffff40;border-radius:10px;background:#ffffff14;color:#fff;font:11px/1.2 sans-serif;padding:3px;touch-action:manipulation}
+#cis-inv .slot b{display:block;font-size:20px}
+#cis-inv .slot.sel{border-color:#ffe600}
+#cis-inv .acoes{display:flex;gap:8px;justify-content:space-between;position:sticky;bottom:-10px;background:#2b2230;padding:6px 0}
+#cis-inv .acoes button{border:0;border-radius:10px;padding:8px 14px;font-weight:700}
+html body.mapa #cena>#bSentar{right:calc(env(safe-area-inset-right,0px) + 192px)!important}
+/* recursos antigos substituídos: botão de caverna, cinto de ferramentas e mochila em lista */
+html body #btn-abrir-caverna#btn-abrir-caverna,html body .cis-oculto.cis-oculto,#cinto#cinto{display:none!important}
+</style>
+<script>
+(() => {
+'use strict';
+const T = window.THREE;
+if (!T || !window.E1 || !window.E1.dar || window.CaveInventorySystem) return;
+
+const LS_DUG = 'cis_escavado', LS_TRASH = 'trashRestoreQueue', LS_ORIG = 'cis_origens';
+const STACK = 60, DOIS_DIAS = 172800000, FUNDO = -64;
+const ler = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } };
+const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn(k, e); } };
+
+const dug = new Set(ler(LS_DUG, []));       // "gx,gy,gz"; célula gy ocupa Y de gy-1 até gy
+const origens = ler(LS_ORIG, {});           // tipo -> coordenadas de onde veio
+let fila = ler(LS_TRASH, []);
+
+const NOMES = { terra:['🟫','Terra'], pedra:['🪨','Pedra'], pedrao:['⬛','Pedrão'], madeira:['🪵','Madeira'], carvao:['⚫','Carvão'], ferro:['🟤','Ferro'], ouro:['🪙','Ouro'], diamante:['💎','Diamante'], fruta:['🍎','Frutas'], peixe:['🐟','Peixes'], pena:['🪶','Penas'], tocha:['🔥','Tocha'],
+  picareta:['⛏️','Picareta'], picareta_ferro:['⛏️','Pic. ferro'], machado:['🪓','Machado'], machado_ferro:['🪓','Mach. ferro'], espada:['🗡️','Espada'], arco:['🏹','Arco'], vara:['🎣','Vara'], escudo:['🛡️','Escudo'] };
+const TOOLS = new Set(['picareta','picareta_ferro','machado','machado_ferro','espada','arco','vara','escudo']);
+const CICLO = [
+  { id:'hand', icone:'🤚🏻' },
+  { id:'pickaxe', icone:'⛏️', item:'picareta', motion:'mine' },
+  { id:'axe', icone:'🪓', item:'machado', motion:'chop' },
+  { id:'sword', icone:'🗡️', item:'espada' },
+  { id:'bow', icone:'🏹', item:'arco' },
+  { id:'fishing_rod', icone:'🎣', item:'vara' }
+];
+
+/* ---------- inventário: os slots são uma visão do inventário que o jogo já usa ---------- */
+const inventario = () => ler('inventario', {});
+const tem = k => window.E1.tem(k) || 0;
+const possui = t => !t.item || tem(t.item) > 0 || tem(t.item + '_ferro') > 0;
+const dar = (k, n) => { window.E1.dar(k, n); pintar(); };
+function slots() {
+  const out = [];
+  for (const [tipo, q] of Object.entries(inventario())) {
+    const max = TOOLS.has(tipo) ? 1 : STACK;
+    for (let r = q | 0; r > 0; r -= max) out.push({ tipo, qty: Math.min(max, r), max });
+  }
+  return out;
+}
+
+/* ---------- interface ---------- */
+const el = (tag, id, texto, pai) => {
+  const e = document.createElement(tag);
+  if (id) e.id = id;
+  if (texto) e.textContent = texto;
+  if (tag === 'button') e.type = 'button';
+  (pai || document.body).append(e);
+  return e;
+};
+document.querySelectorAll('button').forEach(b => {
+  const t = b.textContent.trim();
+  if (t === '🎒' || /entrar na caverna|⛏ Caverna/i.test(t)) b.classList.add('cis-oculto');
+});
+const bTool = el('button', 'cis-tool'), bUse = el('button', 'cis-use', '👆'), bUp = el('button', 'cis-up', '⬆️'), bBag = el('button', 'cis-bag', '🎒');
+const painel = el('div', 'cis-inv'), grade = el('div', '', '', painel), barra = el('div', '', '', painel);
+grade.className = 'grade'; barra.className = 'acoes';
+const bLixo = el('button', '', '🗑️ Jogar fora', barra), bFechar = el('button', '', 'Fechar', barra);
+bUse.setAttribute('aria-label', 'Usar ferramenta'); bUp.setAttribute('aria-label', 'Subir um bloco'); bBag.setAttribute('aria-label', 'Mochila');
+let sel = -1, atual = 0;
+
+function pintar() {
+  if (!possui(CICLO[atual])) trocar(0);
+  if (!painel.classList.contains('aberto')) return;
+  const s = slots();
+  if (sel >= s.length) sel = -1;
+  grade.textContent = '';
+  const total = Math.max(12, s.length);
+  for (let i = 0; i < total; i++) {
+    const b = el('button', '', '', grade), it = s[i];
+    b.className = 'slot' + (i === sel ? ' sel' : '');
+    if (!it) { b.disabled = true; continue; }
+    const [ic, nome] = NOMES[it.tipo] || ['📦', it.tipo];
+    el('b', '', ic, b); el('span', '', nome + ' ' + it.qty + '/' + it.max, b);
+    b.onclick = () => { sel = i; pintar(); };
+  }
+  bLixo.disabled = sel < 0;
+}
+const abrir = v => {
+  painel.classList.toggle('aberto', v);
+  if (window.hotDiv) window.hotDiv.style.display = v ? 'flex' : 'none';
+  sel = -1; pintar();
+};
+bBag.onclick = () => abrir(!painel.classList.contains('aberto'));
+bFechar.onclick = () => abrir(false);
+
+/* ---------- ferramenta na mão ---------- */
+let modelo = null;
+const boneco = () => { try { return explorationLayer.boneco(); } catch (e) { return null; } };
+const chaveLegada = t => t.item ? (tem(t.item + '_ferro') > 0 ? t.item + '_ferro' : t.item) : null;
+function trocar(i) {
+  atual = i;
+  const t = CICLO[i];
+  bTool.textContent = t.icone;
+  bTool.setAttribute('aria-label', 'Trocar ferramenta (atual: ' + t.id + ')');
+  if (window.FERR) window.FERR.ativo = t.item || null;   // lido pela mineração de árvores/pedras
+  window.PlayerMotionSystem?.setTool?.(t.id);
+  window.dispatchEvent(new CustomEvent('caveinv:tool', { detail: t.id }));
+}
+bTool.onclick = () => {
+  for (let k = 1; k <= CICLO.length; k++) {
+    const i = (atual + k) % CICLO.length;
+    if (possui(CICLO[i])) return trocar(i);
+  }
+};
+function low(id) {
+  const g = new T.Group();
+  const p = (w, h, d, c, x, y, z = 0) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshLambertMaterial({ color: c })); m.position.set(x, y, z); g.add(m); };
+  const M = '#9aa3b5', C = '#8a5f45';
+  if (id === 'bow') { p(.07,.5,.07,C,.12,.5); p(.07,.25,.07,C,.04,.84); p(.07,.25,.07,C,.04,.16); p(.012,.88,.012,'#fff',-.03,.5); return g; }
+  p(.07,.6,.07,C,0,.25);
+  if (id === 'pickaxe') { p(.55,.09,.07,M,0,.55); p(.1,.07,.07,M,.3,.5); p(.1,.07,.07,M,-.3,.5); }
+  else if (id === 'axe') p(.28,.22,.06,M,.14,.48);
+  else if (id === 'sword') { p(.1,.6,.04,M,0,.6); p(.26,.06,.08,'#e9c34f',0,.3); }
+  else { p(.03,.8,.03,'#c9a27a',0,.9); p(.01,.7,.01,'#fff',0,.95,.28); }
+  return g;
+}
+const NOME_GLB = { pickaxe:/pickaxe|picareta/i, axe:/^axe|machado|hatchet/i, sword:/sword|espada/i, bow:/^bow|^arco/i, fishing_rod:/fishing|vara/i };
+function malhaNaMao(g) {
+  const t = CICLO[atual], mao = g.getObjectByName('hand_r') || g;
+  // esconde os modelos do cinto antigo
+  for (const o of mao.children) if (/^(machado|picareta|vara|espada)/.test(o.userData.c || '')) o.visible = false;
+  if (modelo && modelo.dono === g && modelo.id === t.id) return;
+  if (modelo) { if (modelo.proprio) modelo.o.parent?.remove(modelo.o); else modelo.o.visible = false; }
+  modelo = { dono: g, id: t.id, o: null, proprio: false };
+  if (t.id === 'hand') { modelo.o = new T.Object3D(); return; }
+  g.traverse(o => { if (!modelo.o && o.isMesh && NOME_GLB[t.id].test(o.name)) modelo.o = o; });
+  if (modelo.o) { modelo.o.visible = true; return; }
+  const o = low(t.id);                                    // reserva quando o .glb não traz a malha
+  modelo.o = o; modelo.proprio = true; mao.add(o);
+  if (mao === g) o.position.set(-.65, 1.1, .25);
+  else { g.updateMatrixWorld(true); const a = mao.getWorldScale(new T.Vector3()), b = g.getWorldScale(new T.Vector3()); o.scale.setScalar(b.x / a.x); }
+}
+
+/* ---------- grade de escavação e altura do chão ---------- */
+const K = (x, y, z) => x + ',' + y + ',' + z;
+const ar = (x, y, z) => y > 0 || dug.has(K(x, y, z));
+let jog = null, cena = null;
+const pisoBase = piso, andarBase = podeAndar;
+
+function getGroundY(x, z, currentY = 0) {
+  const gx = Math.floor(x), gz = Math.floor(z), base = pisoBase(x, z);
+  if (base > 0 || (currentY > -.5 && !dug.has(K(gx, 0, gz)))) return base;
+  let y = Math.min(0, Math.floor(currentY + .5));
+  if (!ar(gx, y + 1, gz)) return ar(gx, y + 2, gz) ? y + 1 : y + 3;  // degrau de 1 bloco, ou parede
+  while (y > FUNDO && ar(gx, y, gz)) y--;
+  return y;
+}
+piso = (x, z) => getGroundY(x, z, jog?.alt || 0);
+podeAndar = (x0, z0, x, z) => {
+  if (!andarBase(x0, z0, x, z)) return false;
+  const h = jog?.alt || 0;
+  if (h > -.5) return true;
+  const dx = Math.sign(x - x0) * .25, dz = Math.sign(z - z0) * .25;
+  return getGroundY(x + dx, z + dz, h) - h <= 1.4;
+};
+
+function tipoDe(x, y, z) {
+  if (y >= -2) return 'terra';
+  let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245);
+  const r = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  if (y <= -14 && r < .04) return 'ouro';
+  if (y <= -7 && r < .10) return 'ferro';
+  if (r < .18) return 'carvao';
+  return 'pedra';
+}
+const protegido = (x, z) => pisoBase(x + .5, z + .5) > 0 || (window.MESAS || []).some(([a, b]) => Math.hypot(x + .5 - a, z + .5 - b) < 3.5);
+
+function celulaAlvo() {
+  const g = boneco(); if (!g || !jog) return null;
+  const x = Math.floor(jog.x), z = Math.floor(jog.z), y = Math.round(jog.alt || 0);
+  const s = Math.sin(g.rotation.y), c = Math.cos(g.rotation.y);
+  const fx = x + (Math.abs(s) >= Math.abs(c) ? Math.sign(s) : 0), fz = z + (Math.abs(s) < Math.abs(c) ? Math.sign(c) : 0);
+  // frente (pés, cabeça), chão à frente (faz degrau) e por fim embaixo do jogador
+  return [[fx, y + 1, fz], [fx, y + 2, fz], [fx, y, fz], [x, y, z]]
+    .find(([a, b, d]) => b <= 0 && b > FUNDO && !dug.has(K(a, b, d)) && !protegido(a, d)) || null;
+}
+function avisar(t) {
+  const a = document.getElementById('toast') || document.getElementById('aviso');
+  if (a) { a.textContent = t; a.hidden = false; setTimeout(() => { if (a.id === 'toast') a.hidden = true; }, 1800); }
+}
+function cavar() {
+  const a = celulaAlvo();
+  if (!a) { avisar('Aqui não dá para cavar'); return false; }
+  const chave = K(...a), tipo = tipoDe(...a);
+  dug.add(chave); (origens[tipo] = origens[tipo] || []).push(chave);
+  gravar(LS_DUG, [...dug]); gravar(LS_ORIG, origens);
+  dar(tipo, 1);
+  sujo = true;
+  return true;
+}
+bUp.onclick = () => {
+  // preso num buraco: põe um bloco sob os pés (gasta 1 terra ou pedra)
+  const x = Math.floor(jog.x), z = Math.floor(jog.z), chave = K(x, Math.round(jog.alt) + 1, z);
+  const tipo = ['terra', 'pedra'].find(t => tem(t) > 0);
+  if (!tipo || !dug.has(chave)) return;
+  dug.delete(chave); gravar(LS_DUG, [...dug]); dar(tipo, -1); sujo = true;
+};
+
+/* ---------- usar ferramenta ---------- */
+// aciona o botão contextual que o jogo já mostra perto de árvores e água
+const contextual = re => {
+  const b = [...document.querySelectorAll('#ctxDir button.on')].find(b => re.test(b.textContent));
+  b?.click();
+  return !!b;
+};
+function onHit(acao) {
+  if (!jog) return false;
+  const M = window.MiningSystem, madeira = acao === 'chop';
+  const no = M?.nodes.find(n => n.alive && (n.cfg.kind === 'wood') === madeira && Math.hypot(jog.x - n.x, jog.z - n.z) < (madeira ? 4 : 2.5));
+  if (no && (jog.alt || 0) > -.5) { M.hitNode(no, { x: jog.x, z: jog.z }); pintar(); return true; }
+  if (madeira) return contextual(/Cortar árvore/);
+  const ok = cavar();
+  if (ok) window.FERR?.usa?.('picareta');                  // desgaste da picareta
+  return ok;
+}
+let ultimoUso = 0;
+function usar() {
+  const t = CICLO[atual];
+  if (performance.now() - ultimoUso < 450) return;
+  ultimoUso = performance.now();
+  const efeito = () => {
+    if (t.motion) {
+      window.PlayerMotionSystem?.[t.motion]?.();
+      window.onHit(t.motion);
+    } else {
+      window.dispatchEvent(new CustomEvent('caveinv:use', { detail: t.id }));
+      window.onUseTool?.(t.id);
+      if (t.id === 'sword') window.FERR?.usa?.('espada');
+      if (t.id === 'fishing_rod') contextual(/Lançar linha|Puxar/);
+    }
+  };
+  if (!window.executarAtaque?.(t.item || 'mao', efeito)) setTimeout(efeito, 150);
+}
+bUse.onclick = usar;
+
+/* ---------- visual: recorte no chão + somente as faces vizinhas aos buracos ---------- */
+const N = 128, dados = new Uint8Array(N * N * 4);
+const mascara = new T.DataTexture(dados, N, N, T.RGBAFormat);
+const uni = { cisMapa:{ value: mascara }, cisOrigem:{ value: new T.Vector2() }, cisCorte:{ value: new T.Vector3() } };
+const remendados = new WeakSet();
+function remendar(mat) {
+  if (!mat || remendados.has(mat) || mat.isShaderMaterial) return;
+  remendados.add(mat);
+  const antes = mat.onBeforeCompile;
+  mat.onBeforeCompile = function (sh, r) {
+    antes?.call(this, sh, r);
+    Object.assign(sh.uniforms, uni);
+    sh.vertexShader = 'varying vec3 cisW;\n' + sh.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\nvec4 cisP=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\ncisP=instanceMatrix*cisP;\n#endif\ncisW=(modelMatrix*cisP).xyz;');
+    sh.fragmentShader = 'uniform sampler2D cisMapa;uniform vec2 cisOrigem;uniform vec3 cisCorte;varying vec3 cisW;\n' + sh.fragmentShader.replace('void main() {',
+      'void main() {\nif(cisW.y>-1.05&&cisW.y<0.12){vec2 q=(floor(cisW.xz)-cisOrigem+0.5)/128.0;if(q.x>0.0&&q.x<1.0&&q.y>0.0&&q.y<1.0&&texture2D(cisMapa,q).r>0.5)discard;if(cisCorte.z>0.0&&distance(floor(cisW.xz)+0.5,cisCorte.xy)<cisCorte.z)discard;}');
+  };
+  mat.customProgramCacheKey = () => 'cis';
+  mat.needsUpdate = true;
+}
+function remendarChao() {
+  const caixa = new T.Box3(), parte = new T.Box3(), m = new T.Matrix4();
+  cena.updateMatrixWorld(true);
+  cena.traverse(o => {
+    if (!o.isMesh || o.isSkinnedMesh || o === faces) return;
+    if (o.isInstancedMesh) {                              // pisos repetidos: mede peça por peça
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      caixa.makeEmpty();
+      for (let i = 0; i < o.count && caixa.max.y <= .2; i++) {
+        o.getMatrixAt(i, m);
+        caixa.union(parte.copy(o.geometry.boundingBox).applyMatrix4(m.premultiply(o.matrixWorld)));
+      }
+    } else caixa.setFromObject(o);
+    if (!caixa.isEmpty() && caixa.max.y <= .2 && caixa.max.y >= -.08) [].concat(o.material).forEach(remendar);
+  });
+}
+const MAX_FACES = 2500, RAIO_CORTE = 8.5;
+let faces = null, sujo = true, ultX = NaN, ultZ = NaN, ultY = NaN;
+const DIR = [[1,0,0,.8],[-1,0,0,.8],[0,0,1,.65],[0,0,-1,.65],[0,-1,0,1],[0,1,0,.45]];
+const COR = { terra:'#8a6242', pedra:'#8d8a86', carvao:'#46434a', ferro:'#b9744c', ouro:'#e2b63c' };
+function reconstruir() {
+  const px = Math.floor(jog.x), pz = Math.floor(jog.z), h = Math.round(jog.alt || 0), fundo = (jog.alt || 0) < -1.5;
+  dados.fill(0);
+  const ox = px - N / 2, oz = pz - N / 2;
+  uni.cisOrigem.value.set(ox, oz);
+  uni.cisCorte.value.set(px + .5, pz + .5, fundo ? RAIO_CORTE : 0);
+  const m = new T.Matrix4(), c = new T.Color(), q = new T.Quaternion(), um = new T.Vector3(1, 1, 1), pos = new T.Vector3(), n = new T.Vector3(), Z = new T.Vector3(0, 0, 1);
+  let total = 0;
+  const face = (x, y, z, d, luz) => {       // face da célula de ar (x,y,z) virada para o vizinho sólido d
+    if (total >= MAX_FACES) return;
+    q.setFromUnitVectors(Z, n.set(-d[0], -d[1], -d[2]));
+    pos.set(x + .5 + d[0] * .5, y - .5 + d[1] * .5, z + .5 + d[2] * .5);
+    faces.setMatrixAt(total, m.compose(pos, q, um));
+    const sx = x + d[0], sy = y + d[1], sz = z + d[2];
+    c.set(COR[tipoDe(sx, sy, sz)]).multiplyScalar(luz * ((sx + sy + sz) & 1 ? 1 : .9));
+    faces.setColorAt(total++, c);
+  };
+  for (const k of dug) {
+    const [x, y, z] = k.split(',').map(Number);
+    if (y === 0 && x >= ox && x < ox + N && z >= oz && z < oz + N) dados[((z - oz) * N + (x - ox)) * 4] = 255;
+    if (Math.abs(x - px) > 24 || Math.abs(z - pz) > 24 || (fundo && y > h + 1)) continue;
+    for (const d of DIR) if (!ar(x + d[0], y + d[1], z + d[2])) face(x, y, z, d, d[3]);
+  }
+  if (fundo) {                               // corte visto de cima, só em volta do jogador
+    const topo = Math.min(0, h + 1);
+    for (let a = -8; a <= 8; a++) for (let b = -8; b <= 8; b++) {
+      if (Math.hypot(a, b) < RAIO_CORTE && !dug.has(K(px + a, topo, pz + b))) face(px + a, topo + 1, pz + b, DIR[4], .6);
+    }
+  }
+  faces.count = total;
+  faces.instanceMatrix.needsUpdate = true;
+  if (faces.instanceColor) faces.instanceColor.needsUpdate = true;
+  mascara.needsUpdate = true;
+}
+
+/* ---------- gancho no loop do jogo (E1.aoQuadro roda depois da câmera) ---------- */
+let relogio = 0;
+window.E1.aoQuadro.push((dt, eu, mundo, cam) => {
+  jog = eu; cena = mundo;
+  if (!faces) {
+    faces = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial(), MAX_FACES);
+    faces.setColorAt(0, new T.Color());            // cria as cores antes de compilar o material
+    faces.count = 0; faces.frustumCulled = false; cena.add(faces);
+    remendarChao();
+  }
+  const g = boneco(); if (g) malhaNaMao(g);
+  const x = Math.floor(eu.x), z = Math.floor(eu.z), y = Math.round(eu.alt || 0);
+  if (sujo || x !== ultX || z !== ultZ || y !== ultY || ((eu.alt || 0) < -1.5) !== !!uni.cisCorte.value.z) { sujo = false; ultX = x; ultZ = z; ultY = y; if (dug.size) reconstruir(); else faces.count = 0; }
+  if ((relogio += dt) > 3) { relogio = 0; if (dug.size) remendarChao(); pintar(); }
+  const preso = (eu.alt || 0) < -1.5 && [[1,0],[-1,0],[0,1],[0,-1]].every(([a, b]) => getGroundY(x + a + .5, z + b + .5, eu.alt) - eu.alt > 1.4);
+  bUp.classList.toggle('on', preso);
+  if (cam && (eu.alt || 0) < -1.5) { mundo.background?.set?.('#1a1410'); cam.position.set(eu.x, eu.alt + 7, eu.z + 3.2); cam.lookAt(eu.x, eu.alt + .5, eu.z); }
+});
+
+/* ---------- lixeira e restauração em 48 h ---------- */
+bLixo.onclick = () => {
+  const it = slots()[sel]; if (!it) return;
+  const coords = (origens[it.tipo] || []).splice(-it.qty);
+  fila.push({ type: it.tipo, qty: it.qty, sourceCoord: coords[0] || null, coords, restoreAt: Date.now() + DOIS_DIAS });
+  gravar(LS_TRASH, fila); gravar(LS_ORIG, origens);
+  sel = -1;
+  dar(it.tipo, -it.qty);
+};
+const ocupada = k => {
+  if (!jog) return false;
+  const [x, y, z] = k.split(',').map(Number), h = jog.alt || 0;
+  return x === Math.floor(jog.x) && z === Math.floor(jog.z) && y > h - .5 && y <= h + 2.5;
+};
+function restaurarUm(e) {
+  let k = e.coords?.[0];
+  if (k) {
+    if (ocupada(k)) { e.coords.push(e.coords.shift()); return false; }
+    e.coords.shift();
+  } else if (e.type === 'madeira') {
+    const no = window.MiningSystem?.nodes.find(n => !n.alive && n.cfg.kind === 'wood');
+    if (no) { no.alive = true; no.hp = no.maxHp; if (no.mesh) { no.mesh.visible = true; no.mesh.scale.setScalar(1); } }
+  } else if (['terra','pedra','carvao','ferro','ouro'].includes(e.type)) {
+    k = [...dug].find(c => !ocupada(c) && tipoDe(...c.split(',').map(Number)) === e.type);
+  }
+  if (k) dug.delete(k);
+  e.qty--;
+  return true;
+}
+function verificarFila() {
+  let mudou = false, cota = 5;               // restaura aos poucos: 5 unidades por verificação
+  for (const e of fila) {
+    if (Date.now() < e.restoreAt) continue;
+    while (cota > 0 && e.qty > 0) { cota--; if (restaurarUm(e)) mudou = true; }
+  }
+  if (!mudou) return;
+  fila = fila.filter(e => e.qty > 0);
+  gravar(LS_TRASH, fila); gravar(LS_DUG, [...dug]); sujo = true;
+}
+setInterval(verificarFila, 15000);
+
+window.getGroundY = getGroundY;
+window.CaveInventorySystem = {
+  getGroundY, onHit, use: usar,
+  get tool() { return CICLO[atual].id; },
+  get player() { return jog && { x: jog.x, z: jog.z, y: jog.alt || 0 }; },
+  get slots() { return slots(); },
+  give: dar,
+  debugAdvanceDays(days) {
+    fila.forEach(e => { e.restoreAt -= days * 86400000; });
+    gravar(LS_TRASH, fila); verificarFila();
+    return fila.map(e => ({ type: e.type, qty: e.qty, restoreAt: e.restoreAt }));
+  }
+};
+window.onHit = window.onHit || onHit;
+trocar(0);
+verificarFila();
+})();
+</script>
+
+<!-- ===== NingMerchantSystem (módulo isolado) ===== -->
+<style>
+#ning-talk,#ning-shop,#ning-layer{position:fixed;box-sizing:border-box;font:13px/1.3 sans-serif}
+#ning-talk[hidden],#ning-shop[hidden],#ning-layer[hidden]{display:none!important}
+#ning-talk{z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);transform:translateX(-50%);border:2px solid #a8432f;border-radius:20px;padding:8px 16px;background:#fffaf2;color:#4a3b32;font-weight:700;touch-action:manipulation}
+#ning-shop{z-index:10003;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,360px);max-height:82vh;overflow:auto;padding:12px;border-radius:16px;background:#fffaf2;color:#4a3b32;box-shadow:0 4px 18px #0008}
+#ning-shop header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#ning-shop .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #0002}
+#ning-shop button{border:0;border-radius:10px;padding:8px 12px;background:#e9c9a0;color:#4a3b32;font-weight:700;touch-action:manipulation}
+body.naMesa #ning-talk,body.chat-aberto #ning-talk,body.naMesa #ning-shop,body.naMesa #ning-layer{display:none!important}
+#ning-layer{z-index:9;pointer-events:none;overflow:hidden}
+#ning-pin{display:block;box-sizing:border-box;position:absolute;width:44px;height:44px;padding:0;border:2px solid #a8432f;border-radius:50%;background:#fffaf2;transform:translate(-50%,-50%);transition:left .25s linear,top .25s linear;pointer-events:auto}
+#ning-pin canvas{display:block;width:100%;height:100%;border-radius:50%}
+#ning-pin span{display:none;position:absolute;left:50%;top:44px;transform:translateX(-50%);white-space:nowrap;background:#fffaf2;color:#4a3b32;border-radius:8px;padding:2px 8px;font:12px sans-serif}
+#ning-pin:hover span,#ning-pin.tag span{display:block}
+</style>
+<script>
+(() => {
+'use strict';
+if (window.NingMerchantSystem) return;
+
+const CFG = {
+  // x, z, vila (null = ponto só de passagem). A ida segue a lista; a volta, ao contrário.
+  waypoints: [
+    { x: 10, z: -27,   vila: 'Vila Inicial' },
+    { x: 10, z: -1473, vila: 'Vila Norte' }
+  ],
+  paradaMs: 180000,   // 3 min parado em cada vila
+  viagemMs: 360000,   // 6 min de caminho
+  raio: 4, raioMax: 6, altura: 2.4,
+  mapa: { minX: -4000, maxX: 4000, minZ: -4000, maxZ: 4000 }, // mesmos limites do #minimapa
+  send: null          // (mensagem) => void, para um backend de validação
+};
+const ESTOQUE = {
+  sempre: [['esporo', 'Esporo Luminoso', 25], ['cha', 'Chá de Cogumelo', 10]],
+  'Vila Inicial': [['isca', 'Isca da Estrada', 8], ['semente', 'Semente Silvestre', 6]],
+  'Vila Norte': [['pergaminho', 'Pergaminho de Rota', 40], ['isca', 'Isca da Estrada', 10]],
+  estrada: [['isca', 'Isca da Estrada', 12]]
+};
+
+const pos = { x: 0, z: 0, y: 0, vila: null, andando: false };
+let T, sprite, jogador, talk, shop, layer, pin, avatar, mapTimer = 0, proxMs = 0, groundMs = 0, perto = false, iniciado = false, lojaVila;
+
+const agora = ms => {
+  if (Number.isFinite(ms)) return ms;
+  const s = typeof window.serverNowMs === 'function' ? window.serverNowMs() : window.serverNowMs;
+  return Number.isFinite(s) ? s : Date.now();
+};
+
+/* ---------- rota determinística: mesma hora = mesma posição em todos os aparelhos ---------- */
+function calcular(ms) {
+  const w = CFG.waypoints, trechos = [];
+  const ida = w.slice(1).map((b, i) => [w[i], b]);
+  const volta = ida.map(([a, b]) => [b, a]).reverse();
+  for (const lado of [ida, volta]) {
+    const total = lado.reduce((s, [a, b]) => s + Math.hypot(b.x - a.x, b.z - a.z), 0) || 1;
+    trechos.push({ a: lado[0][0], b: lado[0][0], d: CFG.paradaMs });
+    for (const [a, b] of lado) trechos.push({ a, b, d: CFG.viagemMs * Math.hypot(b.x - a.x, b.z - a.z) / total });
+  }
+  let t = ms % trechos.reduce((s, q) => s + q.d, 0);
+  for (const q of trechos) {
+    if (t < q.d) {
+      const k = t / q.d;
+      pos.x = q.a.x + (q.b.x - q.a.x) * k;
+      pos.z = q.a.z + (q.b.z - q.a.z) * k;
+      pos.andando = q.a !== q.b;
+      pos.vila = pos.andando ? null : q.a.vila;
+      return pos;
+    }
+    t -= q.d;
+  }
+  return pos;
+}
+
+/* ---------- visual ---------- */
+function elipse(g, x, y, rx, ry, cor) { g.fillStyle = cor; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); }
+function cabeca(g) { // copa + rosto, em um quadro de 256x256
+  elipse(g, 128, 150, 54, 46, '#f3e6cc');
+  g.fillStyle = '#c93a2e'; g.beginPath(); g.ellipse(128, 118, 112, 92, 0, Math.PI, 0); g.quadraticCurveTo(128, 150, 16, 118); g.fill();
+  [[70, 78, 18], [134, 52, 22], [196, 88, 15], [118, 104, 10]].forEach(([x, y, r]) => elipse(g, x, y, r, r * .75, '#fff4e0'));
+  elipse(g, 108, 150, 8, 11, '#2b2020'); elipse(g, 148, 150, 8, 11, '#2b2020');
+}
+function desenhoCorpo() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 320;
+  const g = c.getContext('2d');
+  elipse(g, 62, 222, 40, 58, '#7a5232');                         // mochilão
+  elipse(g, 128, 234, 56, 74, '#f3e6cc');                        // talo
+  elipse(g, 104, 306, 24, 13, '#6b4a33'); elipse(g, 152, 306, 24, 13, '#6b4a33');
+  cabeca(g);
+  g.fillStyle = '#2f8f83'; g.beginPath(); g.moveTo(76, 185); g.quadraticCurveTo(128, 205, 180, 185); g.lineTo(132, 238); g.fill(); // lenço
+  g.fillStyle = '#e8d3a0'; g.fillRect(150, 222, 62, 46);         // mapa
+  g.strokeStyle = '#8a6a3a'; g.lineWidth = 3; g.beginPath(); g.moveTo(157, 256); g.lineTo(175, 235); g.lineTo(190, 250); g.lineTo(204, 232); g.stroke();
+  return c;
+}
+function desenhoAvatar() {
+  const c = document.createElement('canvas'); c.width = c.height = 96;
+  const g = c.getContext('2d'); g.scale(96 / 256, 96 / 256); g.translate(0, 8); cabeca(g);
+  return c;
+}
+// Troca o desenho pela arte de assets/, se ela existir e o WebView permitir lê-la.
+function carregar(src, ok) {
+  const im = new Image();
+  im.onload = () => {
+    try {
+      const c = document.createElement('canvas'), k = Math.min(1, 512 / Math.max(im.width, im.height));
+      c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); g.getImageData(0, 0, 1, 1);
+      ok(c);
+    } catch (e) { console.warn('Ning: usando desenho reserva', e); }
+  };
+  im.src = src;
+}
+function textura(c) {
+  const t = new T.CanvasTexture(c);
+  t.generateMipmaps = false; t.minFilter = T.LinearFilter;
+  if (T.SRGBColorSpace) t.colorSpace = T.SRGBColorSpace;
+  return t;
+}
+let aspecto = 256 / 320;
+function aplicarArte(c) { aspecto = c.width / c.height; sprite.material.map.dispose(); sprite.material.map = textura(c); sprite.material.needsUpdate = true; }
+
+/* ---------- loja ---------- */
+function conexao() {
+  if (typeof CFG.send === 'function') return CFG.send;
+  const s = window.socket;
+  if (s && s.connected && s.emit) return m => s.emit(m.action, m);     // socket.io
+  if (s && s.readyState === 1 && s.send) return m => s.send(JSON.stringify(m)); // WebSocket
+  return null;
+}
+function comprar(itemId, nome, aviso) {
+  const send = navigator.onLine === false ? null : conexao();
+  if (!send) { aviso.textContent = 'Modo teste: ' + nome + ' (nada foi cobrado)'; return; }
+  try { send({ action: 'ning_trade', itemId, qty: 1 }); aviso.textContent = 'Pedido enviado: ' + nome; }
+  catch (e) { aviso.textContent = 'Sem conexão. Tente de novo.'; }
+}
+function montarLoja() {
+  lojaVila = pos.vila;
+  shop.textContent = '';
+  const novo = (tag, txt, pai) => { const e = document.createElement(tag); e.textContent = txt; pai.append(e); return e; };
+  const topo = novo('header', '', shop);
+  novo('b', '🍄 Ning · ' + (pos.vila || 'Na estrada'), topo);
+  novo('button', '✕', topo).onclick = fecharLoja;
+  const aviso = document.createElement('p');
+  for (const [id, nome, preco] of [...ESTOQUE.sempre, ...(ESTOQUE[pos.vila || 'estrada'] || [])]) {
+    const linha = novo('div', '', shop); linha.className = 'it';
+    novo('span', nome + ' · ' + preco + ' 🪙', linha);
+    novo('button', 'Trocar', linha).onclick = () => comprar(id, nome, aviso);
+  }
+  shop.append(aviso);
+}
+function abrirLoja() { if (!perto) return; montarLoja(); shop.hidden = false; talk.hidden = true; }
+function fecharLoja() { shop.hidden = true; }
+
+function checarPerto() {
+  if (!jogador || document.body.classList.contains('naMesa')) return;
+  const dx = jogador.x - pos.x, dz = jogador.z - pos.z, d2 = dx * dx + dz * dz;
+  perto = d2 <= CFG.raio * CFG.raio;
+  if (!shop.hidden) {
+    if (d2 > CFG.raioMax * CFG.raioMax) fecharLoja();
+    else if (lojaVila !== pos.vila) montarLoja();
+  }
+  talk.hidden = !perto || !shop.hidden;
+}
+
+/* ---------- mapa ---------- */
+const frac = () => [(pos.x - CFG.mapa.minX) / (CFG.mapa.maxX - CFG.mapa.minX), (pos.z - CFG.mapa.minZ) / (CFG.mapa.maxZ - CFG.mapa.minZ)];
+function atualizarMapa() {
+  calcular(agora());
+  const cv = document.getElementById('minimapa');
+  if (cv) { // cobre exatamente a área desenhada do canvas (object-fit: contain)
+    const r = cv.getBoundingClientRect(), s = Math.min(r.width / cv.width, r.height / cv.height);
+    const w = cv.width * s, h = cv.height * s;
+    Object.assign(layer.style, { left: r.left + (r.width - w) / 2 + 'px', top: r.top + (r.height - h) / 2 + 'px', width: w + 'px', height: h + 'px' });
+  }
+  const [fx, fz] = frac();
+  pin.style.left = fx * 100 + '%'; pin.style.top = fz * 100 + '%';
+  const txt = 'Ning · ' + (pos.vila || 'Viajando');
+  pin.lastChild.textContent = txt; pin.setAttribute('aria-label', txt);
+}
+function openMap() {
+  if (!iniciado || mapTimer) return;
+  layer.hidden = false; talk.style.visibility = 'hidden'; fecharLoja(); atualizarMapa();
+  mapTimer = setInterval(atualizarMapa, 250);
+}
+function closeMap() {
+  clearInterval(mapTimer); mapTimer = 0;
+  if (layer) { layer.hidden = true; talk.style.visibility = ''; pin.classList.remove('tag'); }
+}
+// Alternativa para um mapa em canvas próprio (não usada com o #minimapa atual).
+function drawOnCanvas(ctx, width, height, bounds) {
+  const b = bounds || CFG.mapa; calcular(agora());
+  const x = (pos.x - b.minX) / (b.maxX - b.minX) * width, y = (pos.z - b.minZ) / (b.maxZ - b.minZ) * height;
+  ctx.save(); ctx.fillStyle = '#fffaf2'; ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.clip(); ctx.drawImage(avatar, x - 22, y - 22, 44, 44); ctx.restore();
+}
+
+/* ---------- quadro ---------- */
+function update(dt, serverNowMs) {
+  if (!iniciado) return;
+  const ms = agora(serverNowMs), t = performance.now();
+  calcular(ms);
+  const visivel = !jogador || (jogador.x - pos.x) ** 2 + (jogador.z - pos.z) ** 2 < 8100;
+  sprite.visible = visivel;
+  if (visivel) {
+    if (t - groundMs > 200) { groundMs = t; pos.y = typeof window.getGroundY === 'function' ? window.getGroundY(pos.x, pos.z, pos.y) : 0; }
+    const h = CFG.altura, w = h * aspecto;
+    if (pos.andando) {
+      const passo = ms / 140, s = Math.abs(Math.sin(passo)) * .07;
+      sprite.position.set(pos.x + Math.sin(passo) * .08, pos.y + Math.abs(Math.sin(passo)) * .12, pos.z);
+      sprite.scale.set(w * (1 + .07 - s), h * (1 - .035 + s), 1);
+      sprite.material.rotation = Math.sin(passo) * .07;
+    } else {
+      sprite.position.set(pos.x, pos.y, pos.z);
+      sprite.scale.set(w, h * (1 + Math.sin(ms / 650) * .025), 1);
+      sprite.material.rotation = 0;
+    }
+  }
+}
+
+/* ---------- ligação com o jogo ---------- */
+function init({ scene, three, config } = {}) {
+  if (iniciado || !scene || !(three || window.THREE)) return false;
+  T = three || window.THREE;
+  Object.assign(CFG, config);
+  sprite = new T.Sprite(new T.SpriteMaterial({ map: textura(desenhoCorpo()), transparent: true, alphaTest: .1 }));
+  sprite.center.set(.5, 0); sprite.name = 'ning'; sprite.visible = false; scene.add(sprite);
+
+  talk = Object.assign(document.createElement('button'), { id: 'ning-talk', type: 'button', textContent: 'Falar com Ning', hidden: true, onclick: abrirLoja });
+  shop = Object.assign(document.createElement('div'), { id: 'ning-shop', hidden: true });
+  layer = Object.assign(document.createElement('div'), { id: 'ning-layer', hidden: true });
+  pin = Object.assign(document.createElement('div'), { id: 'ning-pin' });
+  pin.setAttribute('role', 'button');
+  avatar = desenhoAvatar();
+  pin.append(avatar, document.createElement('span'));
+  pin.onclick = () => pin.classList.toggle('tag');
+  layer.append(pin); document.body.append(talk, shop, layer);
+
+  carregar('assets/ning.png', aplicarArte);
+  carregar('assets/ning-avatar.png', c => { const g = avatar.getContext('2d'); g.clearRect(0, 0, 96, 96); g.drawImage(c, 0, 0, 96, 96); });
+
+  iniciado = true;
+  setInterval(() => { if (!document.hidden) { calcular(agora()); checarPerto(); } }, 120);
+  return true;
+}
+
+window.NingMerchantSystem = {
+  init, update, openMap, closeMap, drawOnCanvas, config: CFG,
+  setPlayer(p) { jogador = p; },
+  openShop: abrirLoja, closeShop: fecharLoja,
+  get state() { return { ...calcular(agora()) }; }
+};
+
+/* Conexão automática: usa os ganchos que o jogo já expõe, sem editar o código existente. */
+let ligado = false, observado = null;
+const espera = setInterval(() => {
+  if (!ligado && window.E1 && window.E1.aoQuadro && window.cenaMapa && init({ scene: window.cenaMapa })) {
+    ligado = true;
+    window.E1.aoQuadro.push((dt, eu) => {
+      try { jogador = eu; update(dt); } catch (e) { if (!update.erro) { update.erro = 1; console.warn('Ning', e); } }
+    });
+  }
+  const cv = document.getElementById('minimapa');
+  if (ligado && cv && !observado) {
+    observado = new MutationObserver(() => cv.hidden ? closeMap() : openMap());
+    observado.observe(cv, { attributes: true, attributeFilter: ['hidden'] });
+    if (!cv.hidden) openMap();
+  }
+  if (ligado && observado) clearInterval(espera);
+}, 500);
+})();
+</script>
