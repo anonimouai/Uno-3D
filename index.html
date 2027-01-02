@@ -4780,7 +4780,7 @@ const explorationLayer=(()=>{
   el('b','display:block;margin-bottom:6px',puzzlesLayer[i][0]+' (35 s)',modal);const area=el('div','','',modal);el('button','margin-top:6px','Fechar',modal).onclick=fecha;
   puzzlesLayer[i][1](area,()=>{if(aberta===tk)ganha(t)},()=>aberta===tk)}
  let alvo=null;
- acao.onpointerdown=()=>{if(!alvo)return;if(alvo.mesa){sentarVila(alvo.mesa)}else abre(alvo)};
+ acao.onpointerdown=()=>{if(!alvo)return;if(alvo.mesa){sentarVila(alvo.mesa)}else if(window.Desafio2D){const t=alvo;solta();eu.vx=eu.vz=0;Desafio2D.entrar({puzzles:puzzlesLayer,nome:nome()||'Você',cor:['#e0545c','#4f8fe0','#5ec77a','#b06ad9'][cor(pid)%4],concluir:()=>{if(tarefas.includes(t))ganha(t)}})}else abre(alvo)};
  function levantar(n){const m=MESAS[n-1];if(!m)return;levantou={n,ate:Date.now()+2000};const r=4.3,[x,z]=[[r,0],[-r,0],[0,r],[0,-r]].map(([a,b])=>[m[0]+a,m[1]+b]).find(q=>livre(q[0],q[1]))||[m[0]+r,m[1]];
   eu.x=x;eu.z=z;eu.alt=0;eu.vx=eu.vz=eu.dx=eu.dy=0;quadril=0;solta();const meu=av[pid];if(meu){meu.position.set(x,0,z);meu.rotation.x=0}if(on)base.style.display='block'}
  function sentarVila(n){const m=MESAS[n-1];if(!m)return;
@@ -4809,7 +4809,7 @@ const explorationLayer=(()=>{
  const some=o=>o.layers.set(1),aparece=o=>o.layers.set(0);
   function etiquetaAv(g,sentado,visivel){const p=g.userData.placa;if(!p)return;p.position.y=sentado?3.3:4.6;p.userData.base.set(sentado?2.6:4.2,sentado?.59:.95,1);p.visible=visivel}
   function render(t){const dt=Math.min(.05,(t-ultimo)/1000||0);ultimo=t;const now=Date.now();
-  const naM=document.body.classList.contains('naMesa');if(naM){eu.dx=eu.dy=0;eu.vx=eu.vz=0}
+  const naM=document.body.classList.contains('naMesa');if(window.Desafio2D?.ativo)eu.dx=eu.dy=0;if(naM){eu.dx=eu.dy=0;eu.vx=eu.vz=0}
    // assentos: 4 lugares em 0, 90, 180 e 270 graus, na ordem dos turnos
    const tm=naM&&atual?MESAS[atual-1]:null,lista=tm?(s?s.p:gente):[],lugar=lista.findIndex(p=>p.id===pid),angulo=Math.max(0,lugar)*Math.PI/2;
    if(tm){const r=lugar<0?2.6:1.9;eu.x=tm[0]+Math.cos(angulo)*r;eu.z=tm[1]+Math.sin(angulo)*r}const anda=!naM&&Math.hypot(eu.dx,eu.dy)>.1,ac=Math.min(1,(anda?12:10)*dt);const vel=(eu.montado?15:7)*(eu.correndo?1.7:1);const[mx,mz]=E1.dir(eu.dx,eu.dy);eu.vx+=((anda?mx*vel:0)-eu.vx)*ac;eu.vz+=((anda?mz*vel:0)-eu.vz)*ac;
@@ -4841,7 +4841,7 @@ const explorationLayer=(()=>{
    if(camMix>.001){cam2.position.lerp(camPos,camMix);cam2.quaternion.slerp(camQ,camMix)}
    // o próprio boneco não tapa as cartas (os outros jogadores continuam vendo você)
    meu.traverse(tm&&camMix>.5?some:aparece);
-  ren.render(mapa,cam2);window._renders=(window._renders||0)+1}
+  if(!window.Desafio2D?.ativo)ren.render(mapa,cam2);window._renders=(window._renders||0)+1}
  function iniciar(){let pos='';
   banco.collection('mapa').onSnapshot(q=>{outros={};q.docs.forEach(d=>outros[d.id]=d.data())},()=>{});
   setInterval(()=>{const k=eu.x.toFixed(1)+eu.z.toFixed(1)+nome(),now=Date.now();if(classico||(k===pos&&now-enviado<10000))return;pos=k;enviado=now;const p=todos.find(q=>q.id===pid);banco.doc('mapa/'+pid).set({x:+eu.x.toFixed(1),z:+eu.z.toFixed(1),zona,n:nome()||'Visitante',v:now}).catch(()=>{})},300);
@@ -11288,6 +11288,70 @@ window.NatureSystem = { escolher, regenerar, get total() { return vivos.size; } 
 </script>
 
 <script>
+/* ===== Desafio2D: mapa 2D de desafios (câmera top-down que segue o jogador) ===== */
+window.Desafio2D=(()=>{
+ const W=1600,H=1000,R=18,VEL=240;
+ // salas e corredores (x,y,largura,altura) e mesas (obstáculos)
+ const SALAS=[[600,350,400,300,'Central'],[80,80,380,280,'Arquivo'],[1140,80,380,280,'Energia'],[610,720,380,220,'Depósito'],
+  [220,360,100,190],[220,450,380,100],[1280,360,100,190],[1000,450,380,100],[750,650,100,70]];
+ const MESAS=[[760,470,80,60],[200,190,140,50],[1260,190,140,50],[690,800,60,60],[870,800,60,60]];
+ const PONTOS=[[270,130],[1330,130],[800,900]];
+ let el,cv,g,msg,usar,modal,p,cam,ativo=false,raf,antes,dedo=null,jx=0,jy=0,teclas={},est=[],perto=null,aberto=null,info;
+ const dentro=(x,y)=>SALAS.some(s=>x>=s[0]&&x<=s[0]+s[2]&&y>=s[1]&&y<=s[1]+s[3]);
+ const livre=(x,y)=>[[-R,0],[R,0],[0,-R],[0,R]].every(([a,b])=>dentro(x+a,y+b))&&!MESAS.some(m=>x>m[0]-R&&x<m[0]+m[2]+R&&y>m[1]-R&&y<m[1]+m[3]+R);
+ const novo=(tag,css,txt,pai)=>{const e=document.createElement(tag);e.style.cssText=css;if(txt)e.textContent=txt;pai.append(e);return e};
+ const BT='position:absolute;border:0;border-radius:20px;padding:12px 20px;font:bold 15px sans-serif;background:#ffd45c;color:#4a3b32;';
+ function montar(){
+  el=novo('div','position:fixed;inset:0;z-index:20000;background:#0b1020;display:none;touch-action:none;user-select:none','',document.body);
+  cv=novo('canvas','position:absolute;inset:0;width:100%;height:100%;touch-action:none','',el);g=cv.getContext('2d');
+  msg=novo('div','position:absolute;left:12px;top:12px;color:#fff;font:bold 14px sans-serif;background:#0008;border-radius:10px;padding:8px 12px;pointer-events:none','',el);
+  novo('button',BT+'right:16px;top:12px;background:#e0545c;color:#fff','Sair',el).onclick=sair;
+  usar=novo('button',BT+'right:24px;bottom:32px;display:none','Usar',el);usar.onclick=abrir;
+  modal=novo('div','position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:310px;max-width:92%;max-height:94%;overflow:auto;background:#fffaf2;color:#4a3b32;border-radius:16px;padding:12px;text-align:center;font:14px sans-serif;display:none','',el);
+  let ox=0,oy=0;
+  cv.onpointerdown=e=>{if(dedo!==null||aberto)return;dedo=e.pointerId;ox=e.clientX;oy=e.clientY;cv.setPointerCapture(dedo)};
+  cv.onpointermove=e=>{if(e.pointerId!==dedo)return;const x=(e.clientX-ox)/45,y=(e.clientY-oy)/45,m=Math.max(1,Math.hypot(x,y));jx=x/m;jy=y/m};
+  cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===dedo)parar()};
+  for(const t of['pointerdown','pointerup','click','touchstart'])el.addEventListener(t,e=>e.stopPropagation());
+  addEventListener('keydown',e=>{if(ativo)teclas[e.key.toLowerCase()]=1});addEventListener('keyup',e=>delete teclas[e.key.toLowerCase()]);
+ }
+ function parar(){dedo=null;jx=jy=0;teclas={}}
+ function fechar(){if(!aberto)return;clearTimeout(aberto.t);aberto=null;modal.style.display='none'}
+ function abrir(){if(!perto||aberto)return;const e=perto,tk=aberto={};parar();tk.t=setTimeout(fechar,35000);modal.textContent='';modal.style.display='block';
+  const[nome,jogo]=info.puzzles[e.tipo];novo('b','display:block;margin-bottom:6px',nome+' (35 s)',modal);const area=novo('div','','',modal);
+  novo('button','margin-top:8px','Fechar',modal).onclick=fechar;
+  jogo(area,()=>{if(aberto!==tk)return;e.feito=true;fechar();if(est.every(q=>q.feito))info.concluir()},()=>aberto===tk)}
+ function entrar(dados){if(!el)montar();info=dados;
+  const ids=info.puzzles.map((_,i)=>i).sort(()=>Math.random()-.5);est=PONTOS.map(([x,y],i)=>({x,y,tipo:ids[i],feito:false}));
+  p={x:800,y:580};cam=null;parar();ativo=true;el.style.display='block';antes=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(quadro)}
+ function sair(){fechar();parar();ativo=false;cancelAnimationFrame(raf);el.style.display='none'}
+ function quadro(t){if(!ativo)return;const dt=Math.max(0,Math.min(.05,(t-antes)/1000));antes=t;
+  let x=jx+!!(teclas.d||teclas.arrowright)-!!(teclas.a||teclas.arrowleft),y=jy+!!(teclas.s||teclas.arrowdown)-!!(teclas.w||teclas.arrowup);
+  if(!aberto){const m=Math.max(1,Math.hypot(x,y)),nx=p.x+x/m*VEL*dt,ny=p.y+y/m*VEL*dt;if(livre(nx,p.y))p.x=nx;if(livre(p.x,ny))p.y=ny}
+  const vw=el.clientWidth,vh=el.clientHeight,d=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(vw*d)||cv.height!==Math.round(vh*d)){cv.width=Math.round(vw*d);cv.height=Math.round(vh*d)}
+  const z=Math.max(vh/520,vw/W,vh/H),mw=vw/z/2,mh=vh/z/2;
+  const lim=(v,max,meia)=>Math.max(meia,Math.min(max-meia,v)),ax=lim(p.x,W,mw),ay=lim(p.y,H,mh),k=1-Math.exp(-8*dt);
+  if(!cam)cam={x:ax,y:ay};else{cam.x=lim(cam.x+(ax-cam.x)*k,W,mw);cam.y=lim(cam.y+(ay-cam.y)*k,H,mh)}
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b1020';g.fillRect(0,0,cv.width,cv.height);
+  g.setTransform(d*z,0,0,d*z,d*(vw/2-cam.x*z),d*(vh/2-cam.y*z));
+  g.strokeStyle='#8fa3c7';g.lineWidth=12;SALAS.forEach(s=>g.strokeRect(s[0],s[1],s[2],s[3]));
+  g.fillStyle='#46536e';SALAS.forEach(s=>g.fillRect(s[0],s[1],s[2],s[3]));
+  g.textAlign='center';g.textBaseline='middle';g.font='bold 24px sans-serif';g.fillStyle='#ffffff66';SALAS.forEach(s=>s[4]&&g.fillText(s[4],s[0]+s[2]/2,s[1]+30));
+  g.fillStyle='#a9825f';MESAS.forEach(m=>g.fillRect(...m));
+  perto=null;
+  for(const e of est){const n=!e.feito&&Math.hypot(p.x-e.x,p.y-e.y)<70;if(n)perto=e;g.fillStyle=e.feito?'#5ec77a':'#ffb300';g.fillRect(e.x-22,e.y-22,44,44);
+   if(n){g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(e.x-28,e.y-28,56,56)}g.fillStyle='#222';g.fillText(e.feito?'✓':'!',e.x,e.y)}
+  g.fillStyle='#0005';g.beginPath();g.ellipse(p.x,p.y+16,20,8,0,0,7);g.fill();
+  g.fillStyle=info.cor;g.beginPath();g.arc(p.x,p.y,R,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+  g.fillStyle='#fff';g.font='bold 16px sans-serif';g.fillText(info.nome,p.x,p.y-32);
+  const n=est.filter(q=>q.feito).length;msg.textContent=n===3?'Desafio concluído! Toque em Sair':'Objetivos: '+n+'/3 · arraste para andar';
+  usar.style.display=perto&&!aberto?'block':'none';
+  raf=requestAnimationFrame(quadro)}
+ return{entrar,sair,get ativo(){return ativo}};
+})();
+</script>
+<script>
 /* ===== TeleportSystem (módulo isolado): paradas 🚏 entre vilas ===== */
 (() => {
 'use strict';
@@ -12310,3 +12374,41 @@ window.HudEditor={abrir};
 body.mapa #cinto{top:160px!important}
 </style>
 <style>[style*="255, 250, 242"]{color:#4a3b32}</style>
+<style>
+/* ===== TELEMÓVEL 📱: substitui a barra superior ===== */
+#e1hud>button,#hudChat{display:none!important}
+#telBtn{position:fixed;z-index:9;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));width:48px;height:48px;border:0;border-radius:14px;background:#fffaf2;font-size:26px;box-shadow:0 2px 8px #0004;display:none}
+body.mapa #telBtn{display:block}
+body:has(.painel) #telBtn,body.chat-open #telBtn{visibility:hidden}
+#tel{position:fixed;z-index:9;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(430px,62vw);max-height:72vh;display:none;flex-direction:column;background:#2b2430;border:4px solid #111;border-radius:24px;padding:8px;color:#fff;box-shadow:0 8px 24px #0008}
+#tel.aberto{display:flex}
+#tel header{display:flex;justify-content:space-between;align-items:center;font:bold 13px sans-serif;padding:0 6px 6px}
+#tel header button{border:0;border-radius:10px;background:#9b4f6b;color:#fff;width:34px;height:30px;font-size:16px}
+#telApps{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#telApps button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:14px;background:#fffaf2;color:#4a3b32;padding:6px 2px;font:bold 10px sans-serif}
+#telApps button span{font-size:24px}
+@media (orientation:portrait){#tel{width:min(340px,92vw);max-height:60vh;top:calc(64px + env(safe-area-inset-top,0px))}}
+</style>
+<script>
+(()=>{
+const NOMES={'⚙️':'Ajustes','🌐':'Mundo','🛒':'Loja','🏆':'Ranking','📞':'Chamada','📝':'Notas','📋':'Tarefas','🏗️':'Construir','🔨':'Criar','🪶':'Penas','😃':'Emotes','🗺️':'Mapa','🏰':'Clã','💬':'Chat'};
+const btn=document.createElement('button');btn.id='telBtn';btn.textContent='📱';btn.setAttribute('aria-label','Abrir ou fechar o telemóvel');
+const tel=document.createElement('div');tel.id='tel';tel.innerHTML='<header>📱 Telemóvel<button aria-label="Fechar">✕</button></header><div id="telApps"></div>';
+document.body.append(tel,btn);
+const apps=tel.querySelector('#telApps'),fechar=()=>tel.classList.remove('aberto');
+function abrir(){
+ apps.textContent='';
+ for(const o of document.querySelectorAll('#e1hud>button,#hudChat>button')){
+  if(o.style.display==='none'||o.hidden)continue;               // respeita botões que o jogo escondeu
+  const icone=o.textContent.trim(),ch=Object.keys(NOMES).find(k=>icone.startsWith(k));
+  const a=document.createElement('button'),s=document.createElement('span');s.textContent=ch||icone;
+  a.append(s,NOMES[ch]||o.title||'App');
+  a.onclick=()=>{fechar();setTimeout(()=>o.click(),0)};          // chama a função original
+  apps.append(a)}
+ tel.classList.add('aberto')}
+btn.onclick=()=>tel.classList.contains('aberto')?fechar():abrir();
+tel.querySelector('header button').onclick=fechar;
+// tocar fora fecha, sem impedir o joystick nem os botões de ação
+addEventListener('pointerdown',e=>{if(!tel.contains(e.target)&&e.target!==btn)fechar()},true);
+})();
+</script>
